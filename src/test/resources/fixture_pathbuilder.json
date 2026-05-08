@@ -1,0 +1,109 @@
+{
+  "success": true,
+  "build": {
+    "name": "Zanril",
+    "class": "Fighter",
+    "level": 5,
+    "ancestry": "Human",
+    "heritage": "Skilled Heritage",
+    "background": "Bounty Hunter",
+    "keyAbility": "str",
+    "abilities": {
+      "str": 18,
+      "dex": 14,
+      "con": 16,
+      "int": 10,
+      "wis": 12,
+      "cha": 10,
+      "ancestryhp": 8,
+      "classhp": 10,
+      "bonushp": 0,
+      "bonushpPerLevel": 0
+    },
+    "attributes": {
+      "speed": 25,
+      "speedBonus": 0
+    },
+    "acTotal": {
+      "acTotal": 22,
+      "shieldBonus": "2"
+    },
+    "proficiencies": {
+      "perception": 4,
+      "fortitude": 6,
+      "reflex": 4,
+      "will": 4,
+      "classDC": 4,
+      "acrobatics": 4,
+      "arcana": 0,
+      "athletics": 6,
+      "crafting": 0,
+      "deception": 0,
+      "diplomacy": 0,
+      "intimidation": 4,
+      "medicine": 0,
+      "nature": 0,
+      "occultism": 0,
+      "performance": 0,
+      "religion": 0,
+      "society": 0,
+      "stealth": 0,
+      "survival": 0,
+      "thievery": 0,
+      "castingArcane": 0,
+      "castingDivine": 0,
+      "castingOccult": 0,
+      "castingPrimal": 0
+    },
+    "mods": {
+      "Intimidation": {"Item Bonus": 1},
+      "Fortitude": {"Item Bonus": 1}
+    },
+    "lores": [["Boneyard ", 6], ["Warfare", 2]],
+    "weapons": [
+      {
+        "name": "greatsword",
+        "display": "Greatsword",
+        "prof": "martial",
+        "die": "d12",
+        "str": "striking",
+        "attack": 13,
+        "damageBonus": 6,
+        "damageType": "S",
+        "extraDamage": [],
+        "runes": ["striking"],
+        "pot": 1
+      },
+      {
+        "name": "dagger",
+        "display": "Dagger",
+        "prof": "simple",
+        "die": "d4",
+        "str": "",
+        "attack": 11,
+        "damageBonus": 4,
+        "damageType": "P",
+        "extraDamage": ["1d6 Spirit"],
+        "runes": [],
+        "pot": 1
+      }
+    ],
+    "spellCasters": [
+      {
+        "name": "Well Awakening",
+        "magicTradition": "divine",
+        "spellcastingType": "innate",
+        "ability": "cha",
+        "proficiency": 2,
+        "innate": true,
+        "perDay": [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+        "spells": [
+          {
+            "spellLevel": 2,
+            "list": ["Calm Emotions", "Paralyze"]
+          }
+        ]
+      }
+    ]
+  }
+}
