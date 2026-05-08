@@ -8,8 +8,8 @@ import edu.cnm.deepdive.diceroller.domain.enums.ProficiencyRank
  */
 object Pf2eFormulas {
 
-    /** Standard ability modifier formula: floor((score - 10) / 2). */
-    fun abilityMod(score: Int): Int = (score - 10) / 2
+    /** Standard ability modifier formula: floor((score - 10) / 2). Uses floorDiv for correct negative rounding. */
+    fun abilityMod(score: Int): Int = Math.floorDiv(score - 10, 2)
 
     /** Proficiency bonus for a rank at a given character level. */
     fun proficiencyBonus(rank: ProficiencyRank, level: Int): Int = rank.totalBonus(level)

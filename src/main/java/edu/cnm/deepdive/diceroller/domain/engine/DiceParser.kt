@@ -18,7 +18,7 @@ object DiceParser {
     private val FLAT_WITH_TAG = Regex("""^(\d+)\((\w+)\)$""")
     private val FLAT_NO_TAG   = Regex("""^\d+$""")
 
-    fun parse(expression: String): List<ParsedTerm> {
+    internal fun parse(expression: String): List<ParsedTerm> {
         val cleaned = expression.trim().replace("\\s+".toRegex(), "")
         if (cleaned.isEmpty()) throw IllegalArgumentException("Expression must not be empty")
 
