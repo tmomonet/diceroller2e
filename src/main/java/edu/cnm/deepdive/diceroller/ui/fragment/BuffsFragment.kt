@@ -1,0 +1,107 @@
+package edu.cnm.deepdive.diceroller.ui.fragment
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.Spinner
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import dagger.hilt.android.AndroidEntryPoint
+import edu.cnm.deepdive.diceroller.R
+import edu.cnm.deepdive.diceroller.databinding.FragmentBuffsBinding
+import edu.cnm.deepdive.diceroller.domain.enums.AppliesTo
+import edu.cnm.deepdive.diceroller.domain.enums.BonusType
+import edu.cnm.deepdive.diceroller.ui.adapter.BuffAdapter
+import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
+import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
+import kotlinx.coroutines.launch
+
+@AndroidEntryPoint
+class BuffsFragment : Fragment() {
+
+    private var _binding: FragmentBuffsBinding? = null
+    private val binding get() = _binding!!
+
+    private val characterVm: CharacterViewModel by activityViewModels()
+    private val buffVm: BuffViewModel by activityViewModels()
+    private val buffAdapter = BuffAdapter(
+        onToggle = { buffVm.toggleActive(it) },
+        onDelete = { showDeleteConfirm(it.name) { buffVm.delete(it) } }
+    )
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = FragmentBuffsBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.buffList.layoutManager = LinearLayoutManager(requireContext())
+        binding.buffList.adapter = buffAdapter
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    characterVm.character.collect { c -> if (c != null) buffVm.setCharacterId(c.id) }
+                }
+                launch {
+                    buffVm.buffs.collect { buffs ->
+                        buffAdapter.submitList(buffs)
+                        binding.emptyText.visibility = if (buffs.isEmpty()) View.VISIBLE else View.GONE
+                    }
+                }
+            }
+        }
+
+        binding.fab.setOnClickListener { showAddBuffDialog() }
+    }
+
+    private fun showAddBuffDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_buff, null)
+        val nameInput = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.buffNameInput)
+        val valueInput = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.buffValueInput)
+        val typeSpinner = dialogView.findViewById<Spinner>(R.id.bonusTypeSpinner)
+        val appliesToSpinner = dialogView.findViewById<Spinner>(R.id.appliesToSpinner)
+        val targetInput = dialogView.findViewById<com.google.android.material.textfield.TextInputEditText>(R.id.specificTargetInput)
+
+        val typeAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, BonusType.entries.map { it.name })
+        typeAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        typeSpinner.adapter = typeAdapter
+
+        val appliesToAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, AppliesTo.entries.map { it.name })
+        appliesToAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        appliesToSpinner.adapter = appliesToAdapter
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.add_buff)
+            .setView(dialogView)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val name = nameInput.text?.toString()?.trim() ?: return@setPositiveButton
+                val value = valueInput.text?.toString()?.toIntOrNull() ?: return@setPositiveButton
+                val type = BonusType.entries[typeSpinner.selectedItemPosition]
+                val appliesTo = AppliesTo.entries[appliesToSpinner.selectedItemPosition]
+                val target = targetInput.text?.toString()?.trim()
+                buffVm.addBuff(name, type, value, appliesTo, target)
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun showDeleteConfirm(name: String, onConfirm: () -> Unit) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_buff)
+            .setMessage(getString(R.string.delete_buff_confirm, name))
+            .setPositiveButton(R.string.delete) { _, _ -> onConfirm() }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    override fun onDestroyView() { super.onDestroyView(); _binding = null }
+}

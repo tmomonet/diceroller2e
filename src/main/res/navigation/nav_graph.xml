@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.HomeFragment"
+        android:label="Home">
+        <action android:id="@+id/action_home_to_rollHub"
+            app:destination="@id/rollHubFragment" />
+        <action android:id="@+id/action_home_to_buffs"
+            app:destination="@id/buffsFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/rollHubFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RollHubFragment"
+        android:label="Roll Hub">
+        <action android:id="@+id/action_rollHub_to_attackRoll"
+            app:destination="@id/attackRollFragment" />
+        <action android:id="@+id/action_rollHub_to_skillRoll"
+            app:destination="@id/skillRollFragment" />
+        <action android:id="@+id/action_rollHub_to_saveRoll"
+            app:destination="@id/saveRollFragment" />
+        <action android:id="@+id/action_rollHub_to_damageRoll"
+            app:destination="@id/damageRollFragment" />
+        <action android:id="@+id/action_rollHub_to_spellRoll"
+            app:destination="@id/spellRollFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/attackRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.AttackRollFragment"
+        android:label="Attack Roll" />
+
+    <fragment
+        android:id="@+id/skillRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SkillRollFragment"
+        android:label="Skill Roll" />
+
+    <fragment
+        android:id="@+id/saveRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SaveRollFragment"
+        android:label="Save Roll" />
+
+    <fragment
+        android:id="@+id/damageRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.DamageRollFragment"
+        android:label="Damage Roll" />
+
+    <fragment
+        android:id="@+id/spellRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SpellRollFragment"
+        android:label="Spell Roll" />
+
+    <fragment
+        android:id="@+id/buffsFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.BuffsFragment"
+        android:label="Buffs" />
+
+</navigation>

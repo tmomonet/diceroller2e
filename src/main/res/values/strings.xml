@@ -1,4 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dice Roller 2e</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_rolls">Rolls</string>
+    <string name="nav_buffs">Buffs</string>
+
+    <!-- Home -->
+    <string name="no_character_loaded">No character loaded</string>
+    <string name="rolls">Rolls</string>
+    <string name="buffs">Buffs</string>
+
+    <!-- Roll hub -->
+    <string name="attack_roll">Attack Roll</string>
+    <string name="skill_roll">Skill Roll</string>
+    <string name="save_roll">Save Roll</string>
+    <string name="damage_roll">Damage Roll</string>
+    <string name="spell_roll">Spell Roll</string>
+
+    <!-- Shared roll UI -->
+    <string name="weapon">Weapon</string>
+    <string name="roll">Roll</string>
+    <string name="expression_hint">e.g. 2d8+4+1d6(fire)</string>
+    <string name="caster">Spell Caster</string>
+    <string name="spell">Spell</string>
+    <string name="cast_level">Cast Level</string>
+
+    <!-- Save labels -->
+    <string name="fortitude">Fortitude</string>
+    <string name="reflex">Reflex</string>
+    <string name="will">Will</string>
+
+    <!-- Buffs -->
+    <string name="no_buffs">No active buffs — tap + to add</string>
+    <string name="add_buff">Add Buff</string>
+    <string name="delete_buff">Delete Buff</string>
+    <string name="delete_buff_confirm">Delete buff \"%s\"?</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="buff_name">Name</string>
+    <string name="value_signed">Value (e.g. +2 or −1)</string>
+    <string name="bonus_type">Bonus Type</string>
+    <string name="applies_to">Applies To</string>
+    <string name="specific_target_optional">Specific target (optional)</string>
 </resources>
