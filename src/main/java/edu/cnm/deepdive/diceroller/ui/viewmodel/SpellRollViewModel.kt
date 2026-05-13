@@ -9,6 +9,8 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.SpellEntity
 import edu.cnm.deepdive.diceroller.domain.engine.HeightenResolver
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.HeightenType
+import edu.cnm.deepdive.diceroller.domain.enums.RollType
+import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.domain.repository.SpellRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -65,6 +67,12 @@ class SpellRollViewModel @Inject constructor(
     private val _manualDamageExpr = MutableStateFlow("")
     private val _manualCastLevel = MutableStateFlow(1)
 
+    private val _strikeCount = MutableStateFlow(0)
+    val strikeCount: StateFlow<Int> = _strikeCount
+
+    fun incrementStrike() { if (_strikeCount.value < 2) _strikeCount.value++ }
+    fun resetStrikeCount() { _strikeCount.value = 0 }
+
     fun setRollMode(mode: RollMode) { _rollMode.value = mode; _result.value = null; _error.value = null }
     fun setManualDamageExpr(expr: String) { _manualDamageExpr.value = expr }
     fun setManualCastLevel(level: Int) { _manualCastLevel.value = level }
@@ -103,7 +111,7 @@ class SpellRollViewModel @Inject constructor(
 
     fun setCastLevel(level: Int) { _castLevel.value = level }
 
-    fun roll() {
+    fun roll(historyVm: RollHistoryViewModel? = null) {
         val spell = _selectedSpell.value ?: return
         viewModelScope.launch {
             try {
@@ -125,6 +133,16 @@ class SpellRollViewModel @Inject constructor(
                     critTotal = result.critTotal,
                     isBasicSave = spell.isBasicSave,
                     savingThrow = spell.savingThrow
+                )
+                historyVm?.push(
+                    RollHistoryEntry(
+                        label = "Spell: ${spell.name} (lv ${_castLevel.value})",
+                        rollType = RollType.DAMAGE,
+                        expression = resolved,
+                        dieface = 0,
+                        total = result.regular.total,
+                        damage = result.regular.total
+                    )
                 )
             } catch (e: Exception) {
                 _error.value = "Roll failed: ${e.message}"

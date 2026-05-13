@@ -3,6 +3,8 @@ package edu.cnm.deepdive.diceroller.domain.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import edu.cnm.deepdive.diceroller.domain.db.dao.BuffDao
 import edu.cnm.deepdive.diceroller.domain.db.dao.CharacterDao
 import edu.cnm.deepdive.diceroller.domain.db.dao.RoutineDao
@@ -31,7 +33,7 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
         RoutineStepEntity::class,
         BuffEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -44,4 +46,14 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun routineDao(): RoutineDao
     abstract fun routineStepDao(): RoutineStepDao
     abstract fun buffDao(): BuffDao
+
+    companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE weapon ADD COLUMN isAgile INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE weapon ADD COLUMN deadlyDie TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE weapon ADD COLUMN fatalDie TEXT NOT NULL DEFAULT ''")
+            }
+        }
+    }
 }

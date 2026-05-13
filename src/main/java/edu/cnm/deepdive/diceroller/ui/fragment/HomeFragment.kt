@@ -4,7 +4,6 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -41,29 +40,45 @@ class HomeFragment : Fragment() {
                         binding.chipBuffs.isEnabled = false
                         binding.btnImportPathbuilder.visibility = View.VISIBLE
                         binding.btnRollManually.visibility = View.VISIBLE
+                        binding.characterCard.isClickable = false
                     } else {
                         binding.characterName.text = character.name
                         binding.characterSubtitle.text = "${character.className} ${character.level}"
                         binding.chipBuffs.isEnabled = true
                         binding.btnImportPathbuilder.visibility = View.GONE
                         binding.btnRollManually.visibility = View.GONE
+                        binding.characterCard.isClickable = true
                     }
                 }
             }
         }
 
+        binding.characterCard.setOnClickListener {
+            if (characterVm.character.value != null) {
+                findNavController().navigate(R.id.action_home_to_characterDetail)
+            }
+        }
         binding.chipRolls.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_rollHub)
         }
         binding.chipBuffs.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_buffs)
         }
+        binding.chipRoutines.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_routines)
+        }
+        binding.chipSavedRolls.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_savedRolls)
+        }
+        binding.chipHistory.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_history)
+        }
         binding.btnRollManually.setOnClickListener {
             val bundle = Bundle().apply { putBoolean("startInManualMode", true) }
             findNavController().navigate(R.id.action_home_to_rollHub, bundle)
         }
         binding.btnImportPathbuilder.setOnClickListener {
-            Toast.makeText(requireContext(), "Import coming soon", Toast.LENGTH_SHORT).show()
+            findNavController().navigate(R.id.action_home_to_import)
         }
     }
 

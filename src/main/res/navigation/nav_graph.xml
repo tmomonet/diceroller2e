@@ -12,6 +12,16 @@
             app:destination="@id/rollHubFragment" />
         <action android:id="@+id/action_home_to_buffs"
             app:destination="@id/buffsFragment" />
+        <action android:id="@+id/action_home_to_import"
+            app:destination="@id/characterImportFragment" />
+        <action android:id="@+id/action_home_to_history"
+            app:destination="@id/rollHistoryFragment" />
+        <action android:id="@+id/action_home_to_routines"
+            app:destination="@id/routineListFragment" />
+        <action android:id="@+id/action_home_to_savedRolls"
+            app:destination="@id/savedRollsFragment" />
+        <action android:id="@+id/action_home_to_characterDetail"
+            app:destination="@id/characterDetailFragment" />
     </fragment>
 
     <fragment
@@ -57,11 +67,65 @@
     <fragment
         android:id="@+id/spellRollFragment"
         android:name="edu.cnm.deepdive.diceroller.ui.fragment.SpellRollFragment"
-        android:label="Spell Roll" />
+        android:label="Spell Roll">
+        <action android:id="@+id/action_spellRoll_to_enrichment"
+            app:destination="@id/spellEnrichmentFragment" />
+    </fragment>
 
     <fragment
         android:id="@+id/buffsFragment"
         android:name="edu.cnm.deepdive.diceroller.ui.fragment.BuffsFragment"
         android:label="Buffs" />
+
+    <fragment
+        android:id="@+id/rollHistoryFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RollHistoryFragment"
+        android:label="Roll History" />
+
+    <fragment
+        android:id="@+id/characterImportFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterImportFragment"
+        android:label="Import Character" />
+
+    <fragment
+        android:id="@+id/characterDetailFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterDetailFragment"
+        android:label="Character Sheet" />
+
+    <fragment
+        android:id="@+id/routineListFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RoutineListFragment"
+        android:label="Routines">
+        <action android:id="@+id/action_routineList_to_routineBuilder"
+            app:destination="@id/routineBuilderFragment" />
+        <action android:id="@+id/action_routineList_to_routineRun"
+            app:destination="@id/routineRunFragment">
+            <argument android:name="routineId" app:argType="long" android:defaultValue="0" />
+        </action>
+    </fragment>
+
+    <fragment
+        android:id="@+id/routineBuilderFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RoutineBuilderFragment"
+        android:label="Build Routine" />
+
+    <fragment
+        android:id="@+id/routineRunFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RoutineRunFragment"
+        android:label="Run Routine">
+        <argument android:name="routineId" app:argType="long" android:defaultValue="0" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/savedRollsFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SavedRollsFragment"
+        android:label="Saved Rolls" />
+
+    <fragment
+        android:id="@+id/spellEnrichmentFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SpellEnrichmentFragment"
+        android:label="Spell Enrichment">
+        <argument android:name="casterId" app:argType="long" android:defaultValue="0" />
+    </fragment>
 
 </navigation>

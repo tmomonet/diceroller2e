@@ -130,7 +130,12 @@ object ImportMapper {
                 totalAttackBonus = dto.attack,
                 extraDamageJson = stringListAdapter.toJson(dto.extraDamage),
                 runesJson = stringListAdapter.toJson(dto.runes),
-                potency = dto.pot
+                potency = dto.pot,
+                isAgile = dto.traits.any { it.equals("agile", ignoreCase = true) },
+                deadlyDie = dto.traits.firstOrNull { it.startsWith("deadly-", ignoreCase = true) }
+                    ?.removePrefix("deadly-") ?: "",
+                fatalDie = dto.traits.firstOrNull { it.startsWith("fatal-", ignoreCase = true) }
+                    ?.removePrefix("fatal-") ?: ""
             )
         }
 

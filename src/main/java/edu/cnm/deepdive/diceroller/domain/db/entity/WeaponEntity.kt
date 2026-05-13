@@ -28,5 +28,8 @@ data class WeaponEntity(
     val totalAttackBonus: Int,
     val extraDamageJson: String,
     val runesJson: String,
-    val potency: Int
+    val potency: Int,
+    val isAgile: Boolean = false,
+    val deadlyDie: String = "",
+    val fatalDie: String = ""
 )

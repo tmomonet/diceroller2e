@@ -19,6 +19,7 @@ import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentSpellRollBinding
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
+import edu.cnm.deepdive.diceroller.ui.viewmodel.RollHistoryViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.SpellRollViewModel
 import kotlinx.coroutines.launch
 
@@ -29,6 +30,7 @@ class SpellRollFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val characterVm: CharacterViewModel by activityViewModels()
+    private val historyVm: RollHistoryViewModel by activityViewModels()
     private val vm: SpellRollViewModel by viewModels()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -137,7 +139,7 @@ class SpellRollFragment : Fragment() {
         }
 
         binding.rollButton.setOnClickListener {
-            if (vm.rollMode.value == RollMode.MANUAL) vm.rollManual() else vm.roll()
+            if (vm.rollMode.value == RollMode.MANUAL) vm.rollManual() else vm.roll(historyVm)
         }
     }
 

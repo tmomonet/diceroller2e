@@ -9,12 +9,15 @@ import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.engine.BonusCalculator
 import edu.cnm.deepdive.diceroller.domain.engine.DamageExpressionBuilder
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
+import edu.cnm.deepdive.diceroller.domain.enums.RollType
 import edu.cnm.deepdive.diceroller.domain.formula.Pf2eFormulas
+import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.random.Random
 
 data class AttackRollState(
     val rollTotal: Int,
@@ -25,7 +28,8 @@ data class AttackRollState(
     val critDamage: Int,
     val isNat20: Boolean,
     val isNat1: Boolean,
-    val damageBreakdown: String
+    val damageBreakdown: String,
+    val critBreakdown: String = ""
 )
 
 @HiltViewModel
@@ -45,10 +49,16 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
     private val _rollMode = MutableStateFlow(RollMode.CHARACTER)
     val rollMode: StateFlow<RollMode> = _rollMode
 
+    private val _strikeCount = MutableStateFlow(0)
+    val strikeCount: StateFlow<Int> = _strikeCount
+
     private val _manualBonus = MutableStateFlow(0)
     private val _manualDamageExpr = MutableStateFlow("")
 
-    fun selectWeapon(weapon: WeaponEntity) { _selectedWeapon.value = weapon }
+    fun selectWeapon(weapon: WeaponEntity) {
+        _selectedWeapon.value = weapon
+        _strikeCount.value = 0
+    }
 
     fun setRollMode(mode: RollMode) {
         _rollMode.value = mode
@@ -59,30 +69,57 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
     fun setManualBonus(bonus: Int) { _manualBonus.value = bonus }
     fun setManualDamageExpr(expr: String) { _manualDamageExpr.value = expr }
 
-    fun roll(activeBuffs: List<BuffEntity>) {
+    fun incrementStrike() { if (_strikeCount.value < 2) _strikeCount.value++ }
+    fun resetStrikeCount() { _strikeCount.value = 0 }
+
+    private fun mapPenalty(weapon: WeaponEntity?): Int {
+        val isAgile = weapon?.isAgile ?: false
+        return when (_strikeCount.value) {
+            1 -> if (isAgile) -4 else -5
+            2 -> if (isAgile) -8 else -10
+            else -> 0
+        }
+    }
+
+    fun roll(activeBuffs: List<BuffEntity>, historyVm: RollHistoryViewModel? = null) {
         val weapon = _selectedWeapon.value ?: return
         viewModelScope.launch {
             try {
                 _error.value = null
                 val attackBuffs = BonusCalculator.forAttacks(activeBuffs)
-                val attackResult = engine.rollAttack(weapon, attackBuffs)
+                val mapBonus = mapPenalty(weapon)
+                val attackResult = engine.rollAttack(weapon, attackBuffs, extraBonus = mapBonus)
 
                 val damageExpr = DamageExpressionBuilder.buildWeaponExpression(weapon)
                 val damageBuffs = BonusCalculator.forDamage(activeBuffs)
                 val damageResult = engine.rollDamage(damageExpr, weapon.damageType)
                 val buffedDamage = damageResult.regular.total + Pf2eFormulas.buffStack(damageBuffs)
 
+                val isNat20 = AcBandClassifier.isNat20(attackResult.rollResult.dieface ?: 0)
+                val critInfo = computeCritDamage(weapon, buffedDamage, isNat20)
+
                 _result.value = AttackRollState(
                     rollTotal = attackResult.rollResult.total,
-                    dieface = attackResult.rollResult.dieface!!,
+                    dieface = attackResult.rollResult.dieface ?: 0,
                     totalModifier = attackResult.totalModifier,
                     weapon = weapon,
                     regularDamage = buffedDamage,
-                    critDamage = buffedDamage * 2,
-                    isNat20 = AcBandClassifier.isNat20(attackResult.rollResult.dieface),
-                    isNat1 = AcBandClassifier.isNat1(attackResult.rollResult.dieface),
+                    critDamage = critInfo.first,
+                    isNat20 = isNat20,
+                    isNat1 = AcBandClassifier.isNat1(attackResult.rollResult.dieface ?: 0),
                     damageBreakdown = damageResult.regular.terms
-                        .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
+                        .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" },
+                    critBreakdown = critInfo.second
+                )
+                historyVm?.push(
+                    RollHistoryEntry(
+                        label = "Attack: ${weapon.displayName}" + if (mapBonus != 0) " (MAP $mapBonus)" else "",
+                        rollType = RollType.ATTACK,
+                        expression = "+${weapon.totalAttackBonus}",
+                        dieface = attackResult.rollResult.dieface ?: 0,
+                        total = attackResult.rollResult.total,
+                        damage = buffedDamage
+                    )
                 )
             } catch (e: Exception) {
                 _error.value = "Roll failed: ${e.message}"
@@ -95,20 +132,21 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
         if (expr.isEmpty()) { _error.value = "Enter a damage expression"; return }
         viewModelScope.launch {
             try {
-                val bonus = _manualBonus.value
+                val bonus = _manualBonus.value + mapPenalty(null)
                 val attackResult = engine.rollManualCheck(bonus)
                 val damageResult = engine.rollDamage(expr)
                 val dmg = damageResult.regular.total
+                val isNat20 = AcBandClassifier.isNat20(attackResult.dieface ?: 0)
                 _error.value = null
                 _result.value = AttackRollState(
                     rollTotal = attackResult.total,
-                    dieface = attackResult.dieface!!,
+                    dieface = attackResult.dieface ?: 0,
                     totalModifier = bonus,
                     weapon = null,
                     regularDamage = dmg,
                     critDamage = dmg * 2,
-                    isNat20 = AcBandClassifier.isNat20(attackResult.dieface),
-                    isNat1 = AcBandClassifier.isNat1(attackResult.dieface),
+                    isNat20 = isNat20,
+                    isNat1 = AcBandClassifier.isNat1(attackResult.dieface ?: 0),
                     damageBreakdown = damageResult.regular.terms
                         .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
                 )
@@ -117,4 +155,39 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
             }
         }
     }
+
+    private fun computeCritDamage(weapon: WeaponEntity, regularDamage: Int, @Suppress("UNUSED_PARAMETER") isNat20: Boolean): Pair<Int, String> {
+        val fatalDieStr = weapon.fatalDie
+        val deadlyDieStr = weapon.deadlyDie
+
+        return when {
+            fatalDieStr.isNotBlank() -> {
+                val fatalFaces = parseDieFaces(fatalDieStr)
+                // Replace all weapon dice with fatal die, double, then add one extra fatal die
+                val fatalBase = (1..weapon.numDice).sumOf { rollDie(fatalFaces) }
+                val doubled = (fatalBase + weapon.damageBonus) * 2
+                val extraFatal = rollDie(fatalFaces)
+                Pair(doubled + extraFatal, "Fatal ${fatalDieStr}: ${doubled}+${extraFatal}extra")
+            }
+            deadlyDieStr.isNotBlank() -> {
+                val deadlyFaces = parseDieFaces(deadlyDieStr)
+                val deadlyCount = deadlyDiceCount(weapon.numDice)
+                val deadlyBonus = (1..deadlyCount).sumOf { rollDie(deadlyFaces) }
+                val base = regularDamage * 2
+                Pair(base + deadlyBonus, "Deadly ${deadlyDieStr}×$deadlyCount: $deadlyBonus")
+            }
+            else -> Pair(regularDamage * 2, "")
+        }
+    }
+
+    private fun deadlyDiceCount(numDice: Int): Int = when {
+        numDice >= 4 -> 3
+        numDice == 3 -> 2
+        else -> 1
+    }
+
+    private fun parseDieFaces(dieStr: String): Int =
+        dieStr.removePrefix("d").removePrefix("D").toIntOrNull() ?: 6
+
+    private fun rollDie(faces: Int): Int = Random.nextInt(1, faces + 1)
 }

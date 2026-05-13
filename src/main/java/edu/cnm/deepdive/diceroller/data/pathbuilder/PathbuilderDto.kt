@@ -95,7 +95,8 @@ data class WeaponDto(
     val damageType: String = "B",
     val extraDamage: List<String> = emptyList(),
     val runes: List<String> = emptyList(),
-    val pot: Int = 0
+    val pot: Int = 0,
+    val traits: List<String> = emptyList()
 )
 
 @JsonClass(generateAdapter = true)

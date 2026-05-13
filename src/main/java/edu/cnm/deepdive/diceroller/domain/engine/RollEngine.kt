@@ -21,10 +21,11 @@ class RollEngine(private val roller: DiceRoller = DiceRoller()) {
 
     fun rollAttack(
         weapon: WeaponEntity,
-        buffPairs: List<Pair<BonusType, Int>>
+        buffPairs: List<Pair<BonusType, Int>>,
+        extraBonus: Int = 0
     ): AttackRollResult {
         val buffBonus = Pf2eFormulas.buffStack(buffPairs)
-        val totalModifier = weapon.totalAttackBonus + buffBonus
+        val totalModifier = weapon.totalAttackBonus + buffBonus + extraBonus
         return AttackRollResult(roller.rollAttackCheck(totalModifier), weapon, totalModifier)
     }
 

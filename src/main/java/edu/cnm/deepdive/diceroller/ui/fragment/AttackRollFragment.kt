@@ -22,6 +22,7 @@ import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.ui.viewmodel.AttackRollViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
+import edu.cnm.deepdive.diceroller.ui.viewmodel.RollHistoryViewModel
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -32,6 +33,7 @@ class AttackRollFragment : Fragment() {
 
     private val characterVm: CharacterViewModel by activityViewModels()
     private val buffVm: BuffViewModel by activityViewModels()
+    private val historyVm: RollHistoryViewModel by activityViewModels()
     private val vm: AttackRollViewModel by viewModels()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -42,19 +44,20 @@ class AttackRollFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        // Mode toggle
         binding.modeToggle.setOnCheckedChangeListener { _, checkedId ->
             val mode = if (checkedId == R.id.modeManual) RollMode.MANUAL else RollMode.CHARACTER
             vm.setRollMode(mode)
         }
 
-        // Manual inputs
         binding.manualBonusInput.doAfterTextChanged { text ->
             vm.setManualBonus(text?.toString()?.toIntOrNull() ?: 0)
         }
         binding.manualDamageInput.doAfterTextChanged { text ->
             vm.setManualDamageExpr(text?.toString() ?: "")
         }
+
+        binding.btnNextStrike.setOnClickListener { vm.incrementStrike() }
+        binding.btnResetStrike.setOnClickListener { vm.resetStrikeCount() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -94,10 +97,21 @@ class AttackRollFragment : Fragment() {
                     }
                 }
                 launch {
-                    vm.error.collect { msg ->
-                        if (msg != null) {
-                            Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
+                    vm.strikeCount.collect { count ->
+                        val weapon = vm.selectedWeapon.value
+                        val isAgile = weapon?.isAgile ?: false
+                        val penalty = when (count) {
+                            1 -> if (isAgile) -4 else -5
+                            2 -> if (isAgile) -8 else -10
+                            else -> 0
                         }
+                        val penaltyStr = if (penalty == 0) "+0" else penalty.toString()
+                        binding.strikeCountText.text = "Strike ${count + 1} ($penaltyStr)"
+                    }
+                }
+                launch {
+                    vm.error.collect { msg ->
+                        if (msg != null) Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
                     }
                 }
                 launch {
@@ -117,6 +131,13 @@ class AttackRollFragment : Fragment() {
                         binding.hitRow.text     = "AC ${r - 9}–${r}   │  HIT   │  ${state.regularDamage} dmg  [${state.damageBreakdown}]"
                         binding.missRow.text    = "AC ${r + 1}–${r + 10}   │  MISS  │  —"
                         binding.critMissRow.text = "AC ≥ ${AcBandClassifier.critFailureMinAc(r)}   │  C.MISS │  —"
+
+                        if (state.critBreakdown.isNotBlank()) {
+                            binding.critBreakdown.text = state.critBreakdown
+                            binding.critBreakdown.visibility = View.VISIBLE
+                        } else {
+                            binding.critBreakdown.visibility = View.GONE
+                        }
                     }
                 }
             }
@@ -126,7 +147,7 @@ class AttackRollFragment : Fragment() {
             if (vm.rollMode.value == RollMode.MANUAL) {
                 vm.rollManual()
             } else {
-                vm.roll(buffVm.buffs.value.filter { it.active })
+                vm.roll(buffVm.buffs.value.filter { it.active }, historyVm)
             }
         }
     }

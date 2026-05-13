@@ -35,6 +35,7 @@ object DatabaseModule {
     ): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "diceroller.db")
             .addTypeConverter(converters)
+            .addMigrations(AppDatabase.MIGRATION_1_2)
             .build()
 
     @Provides fun provideCharacterDao(db: AppDatabase): CharacterDao = db.characterDao()

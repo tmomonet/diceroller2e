@@ -55,4 +55,49 @@
     <string name="bonus_type">Bonus Type</string>
     <string name="applies_to">Applies To</string>
     <string name="specific_target_optional">Specific target (optional)</string>
+
+    <!-- Roll History -->
+    <string name="clear_history">Clear History</string>
+    <string name="no_rolls_yet">No rolls yet</string>
+    <string name="history">History</string>
+
+    <!-- MAP controls -->
+    <string name="next_strike">Next Strike</string>
+    <string name="reset">Reset</string>
+
+    <!-- Home chips -->
+    <string name="routines">Routines</string>
+    <string name="saved_rolls">Saved Rolls</string>
+
+    <!-- Character Import -->
+    <string name="paste_json_hint">Paste Pathbuilder JSON here…</string>
+    <string name="paste_from_clipboard">Paste Clipboard</string>
+    <string name="preview">Preview</string>
+    <string name="confirm_import">Confirm Import</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Routine List/Builder -->
+    <string name="no_routines_yet">No routines yet — tap + to add one</string>
+    <string name="add_routine">Add Routine</string>
+    <string name="run">Run</string>
+    <string name="routine_name">Routine Name</string>
+    <string name="description_optional">Description (optional)</string>
+    <string name="steps">Steps</string>
+    <string name="add_step">+ Add Step</string>
+    <string name="save_routine">Save Routine</string>
+    <string name="step_label">Step Label</string>
+    <string name="damage_expression">Damage Expression</string>
+    <string name="remove">Remove</string>
+
+    <!-- Routine Run -->
+    <string name="combined_damage">Combined Damage</string>
+    <string name="re_run">Re-Run</string>
+
+    <!-- Saved Rolls -->
+    <string name="no_saved_rolls_yet">No saved rolls yet — tap + to add one</string>
+    <string name="add_saved_roll">Add Saved Roll</string>
+
+    <!-- Spell Enrichment -->
+    <string name="aonprd_url_hint">aonprd.com spell URL</string>
+    <string name="fetch">Fetch</string>
 </resources>
