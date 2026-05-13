@@ -32,6 +32,17 @@
     <string name="reflex">Reflex</string>
     <string name="will">Will</string>
 
+    <!-- Roll mode -->
+    <string name="mode_character">Character</string>
+    <string name="mode_manual">Manual</string>
+    <string name="roll_manually">Roll Manually</string>
+    <string name="import_pathbuilder">Import from Pathbuilder</string>
+    <string name="total_modifier">Total modifier (e.g. +5)</string>
+    <string name="total_attack_bonus">Total attack bonus (e.g. +7)</string>
+    <string name="manual_label">Label (optional)</string>
+    <string name="total_spell_bonus">Spell attack bonus / DC</string>
+    <string name="no_weapons_manual">No weapons — switch to Manual mode</string>
+
     <!-- Buffs -->
     <string name="no_buffs">No active buffs — tap + to add</string>
     <string name="add_buff">Add Buff</string>

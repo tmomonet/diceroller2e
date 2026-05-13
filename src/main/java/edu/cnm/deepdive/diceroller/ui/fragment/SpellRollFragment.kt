@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -14,7 +15,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentSpellRollBinding
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.SpellRollViewModel
 import kotlinx.coroutines.launch
@@ -36,15 +39,34 @@ class SpellRollFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Character mode: cast level spinner
         val levels = (1..10).map { "Level $it" }
         val levelAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, levels)
         levelAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
         binding.castLevelSpinner.adapter = levelAdapter
         binding.castLevelSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
-                vm.setCastLevel(pos + 1)
-            }
+            override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) { vm.setCastLevel(pos + 1) }
             override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+
+        // Manual mode: cast level spinner
+        val manualLevelAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, levels)
+        manualLevelAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+        binding.manualCastLevelSpinner.adapter = manualLevelAdapter
+        binding.manualCastLevelSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) { vm.setManualCastLevel(pos + 1) }
+            override fun onNothingSelected(parent: AdapterView<*>) {}
+        }
+
+        // Mode toggle
+        binding.modeToggle.setOnCheckedChangeListener { _, checkedId ->
+            val mode = if (checkedId == R.id.modeManual) RollMode.MANUAL else RollMode.CHARACTER
+            vm.setRollMode(mode)
+        }
+
+        // Manual expression input
+        binding.manualDamageInput.doAfterTextChanged { text ->
+            vm.setManualDamageExpr(text?.toString() ?: "")
         }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -57,7 +79,7 @@ class SpellRollFragment : Fragment() {
                         binding.casterSpinner.adapter = casterAdapter
                         binding.casterSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                             override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
-                                if (casters.isNotEmpty()) vm.selectCaster(casters[pos])
+                                if (pos < casters.size) vm.selectCaster(casters[pos])
                             }
                             override fun onNothingSelected(parent: AdapterView<*>) {}
                         }
@@ -72,11 +94,18 @@ class SpellRollFragment : Fragment() {
                         binding.spellSpinner.adapter = spellAdapter
                         binding.spellSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
                             override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
-                                if (spells.isNotEmpty()) vm.selectSpell(spells[pos])
+                                if (pos < spells.size) vm.selectSpell(spells[pos])
                             }
                             override fun onNothingSelected(parent: AdapterView<*>) {}
                         }
                         if (spells.isNotEmpty()) vm.selectSpell(spells[0])
+                    }
+                }
+                launch {
+                    vm.rollMode.collect { mode ->
+                        val isManual = mode == RollMode.MANUAL
+                        binding.characterPanel.visibility = if (isManual) View.GONE else View.VISIBLE
+                        binding.manualPanel.visibility = if (isManual) View.VISIBLE else View.GONE
                     }
                 }
                 launch {
@@ -107,7 +136,9 @@ class SpellRollFragment : Fragment() {
             }
         }
 
-        binding.rollButton.setOnClickListener { vm.roll() }
+        binding.rollButton.setOnClickListener {
+            if (vm.rollMode.value == RollMode.MANUAL) vm.rollManual() else vm.roll()
+        }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

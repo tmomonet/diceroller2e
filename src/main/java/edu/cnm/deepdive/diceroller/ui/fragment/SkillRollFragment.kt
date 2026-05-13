@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -12,7 +13,9 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import dagger.hilt.android.AndroidEntryPoint
+import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentSkillRollBinding
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.ui.adapter.SkillAdapter
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
@@ -41,6 +44,20 @@ class SkillRollFragment : Fragment() {
         binding.skillList.layoutManager = LinearLayoutManager(requireContext())
         binding.skillList.adapter = adapter
 
+        // Mode toggle
+        binding.modeToggle.setOnCheckedChangeListener { _, checkedId ->
+            val mode = if (checkedId == R.id.modeManual) RollMode.MANUAL else RollMode.CHARACTER
+            vm.setRollMode(mode)
+        }
+
+        // Manual inputs
+        binding.manualModifierInput.doAfterTextChanged { text ->
+            vm.setManualModifier(text?.toString()?.toIntOrNull() ?: 0)
+        }
+        binding.manualLabelInput.doAfterTextChanged { text ->
+            vm.setManualLabel(text?.toString() ?: "")
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -49,6 +66,13 @@ class SkillRollFragment : Fragment() {
                             buffVm.setCharacterId(c.id)
                             adapter.submitList(vm.buildSkillList(c))
                         }
+                    }
+                }
+                launch {
+                    vm.rollMode.collect { mode ->
+                        val isManual = mode == RollMode.MANUAL
+                        binding.skillList.visibility = if (isManual) View.GONE else View.VISIBLE
+                        binding.manualPanel.visibility = if (isManual) View.VISIBLE else View.GONE
                     }
                 }
                 launch {
@@ -64,8 +88,11 @@ class SkillRollFragment : Fragment() {
         }
 
         binding.rollButton.setOnClickListener {
-            val character = characterVm.character.value ?: return@setOnClickListener
-            vm.roll(character, buffVm.buffs.value.filter { it.active })
+            if (vm.rollMode.value == RollMode.MANUAL) {
+                vm.rollManual()
+            } else {
+                vm.roll(characterVm.character.value, buffVm.buffs.value.filter { it.active })
+            }
         }
     }
 

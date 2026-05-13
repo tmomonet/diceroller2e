@@ -18,6 +18,10 @@
         android:id="@+id/rollHubFragment"
         android:name="edu.cnm.deepdive.diceroller.ui.fragment.RollHubFragment"
         android:label="Roll Hub">
+        <argument
+            android:name="startInManualMode"
+            app:argType="boolean"
+            android:defaultValue="false" />
         <action android:id="@+id/action_rollHub_to_attackRoll"
             app:destination="@id/attackRollFragment" />
         <action android:id="@+id/action_rollHub_to_skillRoll"

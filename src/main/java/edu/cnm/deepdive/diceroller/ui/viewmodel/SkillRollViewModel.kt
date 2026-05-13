@@ -8,6 +8,7 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.CharacterEntity
 import edu.cnm.deepdive.diceroller.domain.engine.BonusCalculator
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.ProficiencyRank
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.domain.model.SkillEntry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,14 +59,35 @@ class SkillRollViewModel @Inject constructor() : ViewModel() {
         }
     }
 
+    private val _rollMode = MutableStateFlow(RollMode.CHARACTER)
+    val rollMode: StateFlow<RollMode> = _rollMode
+
+    private val _manualModifier = MutableStateFlow(0)
+    private val _manualLabel = MutableStateFlow("")
+
+    fun setRollMode(mode: RollMode) { _rollMode.value = mode; _result.value = null }
+    fun setManualModifier(mod: Int) { _manualModifier.value = mod }
+    fun setManualLabel(label: String) { _manualLabel.value = label }
+
     fun selectSkill(skill: SkillEntry) { _selectedSkill.value = skill }
 
-    fun roll(character: CharacterEntity, activeBuffs: List<BuffEntity>) {
+    fun roll(character: CharacterEntity?, activeBuffs: List<BuffEntity>) {
+        if (character == null) return
         val skill = _selectedSkill.value ?: return
         viewModelScope.launch {
             val buffPairs = BonusCalculator.forSkill(skill.displayName, activeBuffs)
             val result = engine.rollSkill(skill.abilityScore, skill.rank, character.level, skill.itemBonus, buffPairs)
             _result.value = SkillRollState(skill, result.total, result.dieface!!, result.total - result.dieface)
+        }
+    }
+
+    fun rollManual() {
+        viewModelScope.launch {
+            val modifier = _manualModifier.value
+            val label = _manualLabel.value.ifBlank { "Manual" }
+            val result = engine.rollManualCheck(modifier)
+            val syntheticEntry = SkillEntry(label, 0, ProficiencyRank.UNTRAINED, 0)
+            _result.value = SkillRollState(syntheticEntry, result.total, result.dieface!!, modifier)
         }
     }
 

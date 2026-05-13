@@ -9,6 +9,7 @@ import edu.cnm.deepdive.diceroller.domain.engine.BonusCalculator
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.AppliesTo
 import edu.cnm.deepdive.diceroller.domain.enums.ProficiencyRank
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -39,9 +40,27 @@ class SaveRollViewModel @Inject constructor() : ViewModel() {
     private val _result = MutableStateFlow<SaveRollState?>(null)
     val result: StateFlow<SaveRollState?> = _result
 
+    private val _rollMode = MutableStateFlow(RollMode.CHARACTER)
+    val rollMode: StateFlow<RollMode> = _rollMode
+
+    private val _manualModifier = MutableStateFlow(0)
+
+    fun setRollMode(mode: RollMode) { _rollMode.value = mode; _result.value = null }
+    fun setManualModifier(mod: Int) { _manualModifier.value = mod }
+
     fun selectSave(save: SaveType) { _selectedSave.value = save }
 
-    fun roll(character: CharacterEntity, activeBuffs: List<BuffEntity>) {
+    fun rollManual() {
+        viewModelScope.launch {
+            val modifier = _manualModifier.value
+            val save = _selectedSave.value
+            val result = engine.rollManualCheck(modifier)
+            _result.value = SaveRollState(save, result.total, result.dieface!!, modifier)
+        }
+    }
+
+    fun roll(character: CharacterEntity?, activeBuffs: List<BuffEntity>) {
+        if (character == null) return
         val save = _selectedSave.value
         viewModelScope.launch {
             val (abilityScore, rank, itemBonus) = saveParams(character, save)

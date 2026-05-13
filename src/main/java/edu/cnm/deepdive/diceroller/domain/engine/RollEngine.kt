@@ -39,6 +39,8 @@ class RollEngine(private val roller: DiceRoller = DiceRoller()) {
         return roller.rollCheckD20(modifier)
     }
 
+    fun rollManualCheck(modifier: Int): RollResult = roller.rollCheckD20(modifier)
+
     fun rollDamage(expression: String, defaultType: String = ""): DamageRollResult {
         val result = roller.roll(expression, defaultType)
         return DamageRollResult(result, roller.critTotal(result.total))

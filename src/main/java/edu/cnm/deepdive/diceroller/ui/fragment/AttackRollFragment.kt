@@ -6,16 +6,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentAttackRollBinding
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.ui.viewmodel.AttackRollViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
@@ -39,6 +42,20 @@ class AttackRollFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        // Mode toggle
+        binding.modeToggle.setOnCheckedChangeListener { _, checkedId ->
+            val mode = if (checkedId == R.id.modeManual) RollMode.MANUAL else RollMode.CHARACTER
+            vm.setRollMode(mode)
+        }
+
+        // Manual inputs
+        binding.manualBonusInput.doAfterTextChanged { text ->
+            vm.setManualBonus(text?.toString()?.toIntOrNull() ?: 0)
+        }
+        binding.manualDamageInput.doAfterTextChanged { text ->
+            vm.setManualDamageExpr(text?.toString() ?: "")
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
@@ -48,17 +65,39 @@ class AttackRollFragment : Fragment() {
                 }
                 launch {
                     characterVm.weapons.collect { weapons ->
-                        val names = weapons.map { it.displayName }
-                        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, names)
-                        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                        binding.weaponSpinner.adapter = adapter
-                        binding.weaponSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                            override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
-                                vm.selectWeapon(weapons[pos])
+                        if (weapons.isEmpty()) {
+                            binding.rollButton.isEnabled = vm.rollMode.value == RollMode.MANUAL
+                        } else {
+                            binding.rollButton.isEnabled = true
+                            val names = weapons.map { it.displayName }
+                            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, names)
+                            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                            binding.weaponSpinner.adapter = adapter
+                            binding.weaponSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                                override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
+                                    if (pos < weapons.size) vm.selectWeapon(weapons[pos])
+                                }
+                                override fun onNothingSelected(parent: AdapterView<*>) {}
                             }
-                            override fun onNothingSelected(parent: AdapterView<*>) {}
+                            vm.selectWeapon(weapons[0])
                         }
-                        if (weapons.isNotEmpty()) vm.selectWeapon(weapons[0])
+                    }
+                }
+                launch {
+                    vm.rollMode.collect { mode ->
+                        val isManual = mode == RollMode.MANUAL
+                        binding.characterPanel.visibility = if (isManual) View.GONE else View.VISIBLE
+                        binding.manualPanel.visibility = if (isManual) View.VISIBLE else View.GONE
+                        if (!isManual && characterVm.weapons.value.isEmpty()) {
+                            binding.rollButton.isEnabled = false
+                        }
+                    }
+                }
+                launch {
+                    vm.error.collect { msg ->
+                        if (msg != null) {
+                            Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
+                        }
                     }
                 }
                 launch {
@@ -67,9 +106,11 @@ class AttackRollFragment : Fragment() {
                         binding.resultCard.visibility = View.VISIBLE
                         binding.rollTotal.text = "Roll: ${state.rollTotal}"
                         binding.rollDetail.text = "d20: ${state.dieface}  +${state.totalModifier - state.dieface} mod"
-                        if (state.isNat20) binding.natBanner.text = "NAT 20!" else
-                        if (state.isNat1)  binding.natBanner.text = "NAT 1"   else
-                        binding.natBanner.text = ""
+                        when {
+                            state.isNat20 -> binding.natBanner.text = "NAT 20!"
+                            state.isNat1  -> binding.natBanner.text = "NAT 1"
+                            else          -> binding.natBanner.text = ""
+                        }
 
                         val r = state.rollTotal
                         binding.critRow.text    = "AC ≤ ${AcBandClassifier.critSuccessMaxAc(r)}   │  CRIT  │  ${state.critDamage} dmg"
@@ -82,7 +123,11 @@ class AttackRollFragment : Fragment() {
         }
 
         binding.rollButton.setOnClickListener {
-            vm.roll(buffVm.buffs.value.filter { it.active })
+            if (vm.rollMode.value == RollMode.MANUAL) {
+                vm.rollManual()
+            } else {
+                vm.roll(buffVm.buffs.value.filter { it.active })
+            }
         }
     }
 

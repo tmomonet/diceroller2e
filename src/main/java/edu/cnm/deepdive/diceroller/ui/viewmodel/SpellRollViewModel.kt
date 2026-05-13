@@ -9,6 +9,7 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.SpellEntity
 import edu.cnm.deepdive.diceroller.domain.engine.HeightenResolver
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.HeightenType
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.domain.repository.SpellRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +58,38 @@ class SpellRollViewModel @Inject constructor(
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
+
+    private val _rollMode = MutableStateFlow(RollMode.CHARACTER)
+    val rollMode: StateFlow<RollMode> = _rollMode
+
+    private val _manualDamageExpr = MutableStateFlow("")
+    private val _manualCastLevel = MutableStateFlow(1)
+
+    fun setRollMode(mode: RollMode) { _rollMode.value = mode; _result.value = null; _error.value = null }
+    fun setManualDamageExpr(expr: String) { _manualDamageExpr.value = expr }
+    fun setManualCastLevel(level: Int) { _manualCastLevel.value = level }
+
+    fun rollManual() {
+        viewModelScope.launch {
+            val expr = _manualDamageExpr.value.trim()
+            if (expr.isEmpty()) { _error.value = "Enter a damage expression"; return@launch }
+            try {
+                val result = engine.rollDamage(expr)
+                _error.value = null
+                _result.value = SpellRollState(
+                    spellName = "Manual",
+                    castLevel = _manualCastLevel.value,
+                    expression = expr,
+                    regular = result.regular.total,
+                    critTotal = result.critTotal,
+                    isBasicSave = false,
+                    savingThrow = null
+                )
+            } catch (e: Exception) {
+                _error.value = "Invalid expression: ${e.message}"
+            }
+        }
+    }
 
     fun selectCaster(caster: SpellCasterEntity) {
         _selectedCaster.value = caster

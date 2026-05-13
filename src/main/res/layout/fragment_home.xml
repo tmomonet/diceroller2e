@@ -1,59 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
+<ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:padding="16dp">
+    android:layout_height="match_parent">
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/characterCard"
-        android:layout_width="0dp"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:orientation="vertical"
+        android:padding="16dp">
 
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/characterCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/characterName"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceHeadline5"
+                    android:text="@string/no_character_loaded" />
+
+                <TextView
+                    android:id="@+id/characterSubtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBody1" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Chips — chipRolls always enabled; chipBuffs disabled without character -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:orientation="horizontal"
+            android:layout_marginBottom="16dp">
 
-            <TextView
-                android:id="@+id/characterName"
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipRolls"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceHeadline5"
-                android:text="@string/no_character_loaded" />
+                android:text="@string/rolls" />
 
-            <TextView
-                android:id="@+id/characterSubtitle"
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipBuffs"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:textAppearance="?attr/textAppearanceBody1" />
+                android:text="@string/buffs"
+                android:enabled="false"
+                android:layout_marginStart="8dp" />
         </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.chip.Chip
-        android:id="@+id/chipRolls"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/rolls"
-        android:enabled="false"
-        app:layout_constraintTop_toBottomOf="@id/characterCard"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_marginTop="24dp" />
+        <!-- Shown only when no character is loaded -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnImportPathbuilder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/import_pathbuilder"
+            android:visibility="gone"
+            android:layout_marginBottom="8dp" />
 
-    <com.google.android.material.chip.Chip
-        android:id="@+id/chipBuffs"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/buffs"
-        android:enabled="false"
-        app:layout_constraintTop_toBottomOf="@id/characterCard"
-        app:layout_constraintStart_toEndOf="@id/chipRolls"
-        android:layout_marginTop="24dp"
-        android:layout_marginStart="8dp" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRollManually"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/roll_manually"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:visibility="gone" />
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+</ScrollView>

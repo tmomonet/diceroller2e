@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
 import edu.cnm.deepdive.diceroller.domain.engine.DamageExpressionBuilder
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
+import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -34,6 +35,16 @@ class DamageRollViewModel @Inject constructor() : ViewModel() {
 
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
+
+    private val _rollMode = MutableStateFlow(RollMode.CHARACTER)
+    val rollMode: StateFlow<RollMode> = _rollMode
+
+    fun setRollMode(mode: RollMode) {
+        _rollMode.value = mode
+        _result.value = null
+        _error.value = null
+        if (mode == RollMode.MANUAL) _selectedWeapon.value = null
+    }
 
     fun selectWeapon(weapon: WeaponEntity?) { _selectedWeapon.value = weapon }
     fun setCustomExpression(expr: String) { _customExpression.value = expr }

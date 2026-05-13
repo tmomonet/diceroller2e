@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -37,13 +38,15 @@ class HomeFragment : Fragment() {
                     if (character == null) {
                         binding.characterName.text = getString(R.string.no_character_loaded)
                         binding.characterSubtitle.text = ""
-                        binding.chipRolls.isEnabled = false
                         binding.chipBuffs.isEnabled = false
+                        binding.btnImportPathbuilder.visibility = View.VISIBLE
+                        binding.btnRollManually.visibility = View.VISIBLE
                     } else {
                         binding.characterName.text = character.name
                         binding.characterSubtitle.text = "${character.className} ${character.level}"
-                        binding.chipRolls.isEnabled = true
                         binding.chipBuffs.isEnabled = true
+                        binding.btnImportPathbuilder.visibility = View.GONE
+                        binding.btnRollManually.visibility = View.GONE
                     }
                 }
             }
@@ -54,6 +57,13 @@ class HomeFragment : Fragment() {
         }
         binding.chipBuffs.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_buffs)
+        }
+        binding.btnRollManually.setOnClickListener {
+            val bundle = Bundle().apply { putBoolean("startInManualMode", true) }
+            findNavController().navigate(R.id.action_home_to_rollHub, bundle)
+        }
+        binding.btnImportPathbuilder.setOnClickListener {
+            Toast.makeText(requireContext(), "Import coming soon", Toast.LENGTH_SHORT).show()
         }
     }
 
