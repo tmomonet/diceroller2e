@@ -70,9 +70,9 @@ class SpellRollViewModel @Inject constructor(
     fun setManualCastLevel(level: Int) { _manualCastLevel.value = level }
 
     fun rollManual() {
+        val expr = _manualDamageExpr.value.trim()
+        if (expr.isEmpty()) { _error.value = "Enter a damage expression"; return }
         viewModelScope.launch {
-            val expr = _manualDamageExpr.value.trim()
-            if (expr.isEmpty()) { _error.value = "Enter a damage expression"; return@launch }
             try {
                 val result = engine.rollDamage(expr)
                 _error.value = null
@@ -106,25 +106,29 @@ class SpellRollViewModel @Inject constructor(
     fun roll() {
         val spell = _selectedSpell.value ?: return
         viewModelScope.launch {
-            val baseExpr = spell.baseDamageExpression
-            if (baseExpr == null) {
-                _error.value = "No damage expression — enrich this spell via aonprd.com first."
-                return@launch
+            try {
+                val baseExpr = spell.baseDamageExpression
+                if (baseExpr == null) {
+                    _error.value = "No damage expression — enrich this spell via aonprd.com first."
+                    return@launch
+                }
+                val rules = parseHeightenRules(spell.heightenRulesJson)
+                val baseLevel = spell.baseSpellLevel ?: spell.spellLevel
+                val resolved = HeightenResolver.resolve(baseExpr, rules, baseLevel, _castLevel.value) ?: baseExpr
+                val result = engine.rollDamage(resolved)
+                _error.value = null
+                _result.value = SpellRollState(
+                    spellName = spell.name,
+                    castLevel = _castLevel.value,
+                    expression = resolved,
+                    regular = result.regular.total,
+                    critTotal = result.critTotal,
+                    isBasicSave = spell.isBasicSave,
+                    savingThrow = spell.savingThrow
+                )
+            } catch (e: Exception) {
+                _error.value = "Roll failed: ${e.message}"
             }
-            val rules = parseHeightenRules(spell.heightenRulesJson)
-            val baseLevel = spell.baseSpellLevel ?: spell.spellLevel
-            val resolved = HeightenResolver.resolve(baseExpr, rules, baseLevel, _castLevel.value) ?: baseExpr
-            val result = engine.rollDamage(resolved)
-            _error.value = null
-            _result.value = SpellRollState(
-                spellName = spell.name,
-                castLevel = _castLevel.value,
-                expression = resolved,
-                regular = result.regular.total,
-                critTotal = result.critTotal,
-                isBasicSave = spell.isBasicSave,
-                savingThrow = spell.savingThrow
-            )
         }
     }
 

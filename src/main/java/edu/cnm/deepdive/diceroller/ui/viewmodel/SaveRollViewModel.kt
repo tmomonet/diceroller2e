@@ -63,10 +63,14 @@ class SaveRollViewModel @Inject constructor() : ViewModel() {
         if (character == null) return
         val save = _selectedSave.value
         viewModelScope.launch {
-            val (abilityScore, rank, itemBonus) = saveParams(character, save)
-            val buffPairs = BonusCalculator.forSave(save.appliesTo, activeBuffs)
-            val result = engine.rollSkill(abilityScore, rank, character.level, itemBonus, buffPairs)
-            _result.value = SaveRollState(save, result.total, result.dieface!!, result.total - result.dieface)
+            try {
+                val (abilityScore, rank, itemBonus) = saveParams(character, save)
+                val buffPairs = BonusCalculator.forSave(save.appliesTo, activeBuffs)
+                val result = engine.rollSkill(abilityScore, rank, character.level, itemBonus, buffPairs)
+                _result.value = SaveRollState(save, result.total, result.dieface!!, result.total - result.dieface)
+            } catch (e: Exception) {
+                _result.value = null
+            }
         }
     }
 

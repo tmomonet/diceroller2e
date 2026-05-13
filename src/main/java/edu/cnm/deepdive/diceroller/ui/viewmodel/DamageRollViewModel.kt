@@ -50,15 +50,15 @@ class DamageRollViewModel @Inject constructor() : ViewModel() {
     fun setCustomExpression(expr: String) { _customExpression.value = expr }
 
     fun roll() {
+        val weapon = _selectedWeapon.value
+        val expr = if (weapon != null) {
+            DamageExpressionBuilder.buildWeaponExpression(weapon)
+        } else {
+            _customExpression.value.trim()
+        }
+        if (expr.isEmpty()) { _error.value = "Enter a damage expression"; return }
         viewModelScope.launch {
             try {
-                val weapon = _selectedWeapon.value
-                val expr = if (weapon != null) {
-                    DamageExpressionBuilder.buildWeaponExpression(weapon)
-                } else {
-                    _customExpression.value.trim()
-                }
-                if (expr.isEmpty()) { _error.value = "Enter a damage expression"; return@launch }
                 val result = engine.rollDamage(expr, weapon?.damageType ?: "")
                 _error.value = null
                 _result.value = DamageRollState(

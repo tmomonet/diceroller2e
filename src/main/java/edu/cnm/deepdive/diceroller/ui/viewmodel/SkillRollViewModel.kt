@@ -75,9 +75,13 @@ class SkillRollViewModel @Inject constructor() : ViewModel() {
         if (character == null) return
         val skill = _selectedSkill.value ?: return
         viewModelScope.launch {
-            val buffPairs = BonusCalculator.forSkill(skill.displayName, activeBuffs)
-            val result = engine.rollSkill(skill.abilityScore, skill.rank, character.level, skill.itemBonus, buffPairs)
-            _result.value = SkillRollState(skill, result.total, result.dieface!!, result.total - result.dieface)
+            try {
+                val buffPairs = BonusCalculator.forSkill(skill.displayName, activeBuffs)
+                val result = engine.rollSkill(skill.abilityScore, skill.rank, character.level, skill.itemBonus, buffPairs)
+                _result.value = SkillRollState(skill, result.total, result.dieface!!, result.total - result.dieface)
+            } catch (e: Exception) {
+                _result.value = null
+            }
         }
     }
 
