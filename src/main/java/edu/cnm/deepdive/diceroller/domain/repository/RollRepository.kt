@@ -7,5 +7,6 @@ interface RollRepository {
     fun getAll(): Flow<List<SavedRollEntity>>
     fun getForCharacter(characterId: Long): Flow<List<SavedRollEntity>>
     suspend fun insert(roll: SavedRollEntity): Long
+    suspend fun update(roll: SavedRollEntity)
     suspend fun delete(roll: SavedRollEntity)
 }

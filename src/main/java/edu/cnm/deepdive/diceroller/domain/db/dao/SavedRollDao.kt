@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import edu.cnm.deepdive.diceroller.domain.db.entity.SavedRollEntity
 import kotlinx.coroutines.flow.Flow
 
@@ -12,6 +13,9 @@ import kotlinx.coroutines.flow.Flow
 interface SavedRollDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(roll: SavedRollEntity): Long
+
+    @Update
+    suspend fun update(roll: SavedRollEntity)
 
     @Delete
     suspend fun delete(roll: SavedRollEntity)

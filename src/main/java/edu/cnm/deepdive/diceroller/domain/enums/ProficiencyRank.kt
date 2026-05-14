@@ -11,6 +11,6 @@ enum class ProficiencyRank(val bonus: Int, val label: String) {
 
     companion object {
         fun fromBonus(value: Int): ProficiencyRank =
-            entries.first { it.bonus == value }
+            entries.firstOrNull { it.bonus == value } ?: UNTRAINED
     }
 }

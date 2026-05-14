@@ -3,6 +3,7 @@ package edu.cnm.deepdive.diceroller.ui.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import edu.cnm.deepdive.diceroller.domain.db.entity.CharacterEntity
 import edu.cnm.deepdive.diceroller.domain.db.entity.HeightenRule
 import edu.cnm.deepdive.diceroller.domain.db.entity.SpellCasterEntity
 import edu.cnm.deepdive.diceroller.domain.db.entity.SpellEntity
@@ -31,7 +32,8 @@ data class SpellRollState(
     val regular: Int,
     val critTotal: Int,
     val isBasicSave: Boolean,
-    val savingThrow: String?
+    val savingThrow: String?,
+    val spellDc: Int = 0
 )
 
 @HiltViewModel
@@ -70,12 +72,39 @@ class SpellRollViewModel @Inject constructor(
     private val _strikeCount = MutableStateFlow(0)
     val strikeCount: StateFlow<Int> = _strikeCount
 
+    private val _spellDc = MutableStateFlow(0)
+    val spellDc: StateFlow<Int> = _spellDc
+
+    private var cachedCharacter: CharacterEntity? = null
+
     fun incrementStrike() { if (_strikeCount.value < 2) _strikeCount.value++ }
     fun resetStrikeCount() { _strikeCount.value = 0 }
 
     fun setRollMode(mode: RollMode) { _rollMode.value = mode; _result.value = null; _error.value = null }
     fun setManualDamageExpr(expr: String) { _manualDamageExpr.value = expr }
     fun setManualCastLevel(level: Int) { _manualCastLevel.value = level }
+    fun setSpellDc(dc: Int) { _spellDc.value = dc }
+
+    fun setCharacter(character: CharacterEntity?) {
+        cachedCharacter = character
+        recomputeDc()
+    }
+
+    private fun recomputeDc() {
+        val char = cachedCharacter ?: return
+        val caster = _selectedCaster.value ?: return
+        val score = when (caster.ability.lowercase()) {
+            "str" -> char.str
+            "dex" -> char.dex
+            "con" -> char.con
+            "int" -> char.intelligence
+            "wis" -> char.wis
+            "cha" -> char.cha
+            else -> 10
+        }
+        val abilityMod = (score - 10) / 2
+        _spellDc.value = 10 + caster.proficiencyRank.totalBonus(char.level) + abilityMod
+    }
 
     fun rollManual() {
         val expr = _manualDamageExpr.value.trim()
@@ -102,6 +131,7 @@ class SpellRollViewModel @Inject constructor(
     fun selectCaster(caster: SpellCasterEntity) {
         _selectedCaster.value = caster
         _selectedSpell.value = null
+        recomputeDc()
     }
 
     fun selectSpell(spell: SpellEntity) {
@@ -121,7 +151,7 @@ class SpellRollViewModel @Inject constructor(
                     return@launch
                 }
                 val rules = parseHeightenRules(spell.heightenRulesJson)
-                val baseLevel = spell.baseSpellLevel ?: spell.spellLevel
+                val baseLevel = (spell.baseSpellLevel ?: spell.spellLevel).coerceAtLeast(1)
                 val resolved = HeightenResolver.resolve(baseExpr, rules, baseLevel, _castLevel.value) ?: baseExpr
                 val result = engine.rollDamage(resolved)
                 _error.value = null
@@ -132,7 +162,8 @@ class SpellRollViewModel @Inject constructor(
                     regular = result.regular.total,
                     critTotal = result.critTotal,
                     isBasicSave = spell.isBasicSave,
-                    savingThrow = spell.savingThrow
+                    savingThrow = spell.savingThrow,
+                    spellDc = _spellDc.value
                 )
                 historyVm?.push(
                     RollHistoryEntry(

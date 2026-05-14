@@ -9,6 +9,7 @@ import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.engine.BonusCalculator
 import edu.cnm.deepdive.diceroller.domain.engine.DamageExpressionBuilder
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
+import edu.cnm.deepdive.diceroller.domain.engine.WeaponTraitLookup
 import edu.cnm.deepdive.diceroller.domain.enums.RollType
 import edu.cnm.deepdive.diceroller.domain.formula.Pf2eFormulas
 import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
@@ -56,8 +57,14 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
     private val _manualDamageExpr = MutableStateFlow("")
 
     fun selectWeapon(weapon: WeaponEntity) {
-        _selectedWeapon.value = weapon
+        _selectedWeapon.value = patchTraits(weapon)
         _strikeCount.value = 0
+    }
+
+    private fun patchTraits(weapon: WeaponEntity): WeaponEntity {
+        if (weapon.deadlyDie.isNotEmpty() || weapon.fatalDie.isNotEmpty()) return weapon
+        val lookup = WeaponTraitLookup.traitsFor(weapon.name) ?: return weapon
+        return weapon.copy(deadlyDie = lookup.first, fatalDie = lookup.second)
     }
 
     fun setRollMode(mode: RollMode) {

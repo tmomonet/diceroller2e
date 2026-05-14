@@ -11,6 +11,7 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.RoutineEntity
 
 class RoutineListAdapter(
     private val onRun: (RoutineEntity) -> Unit,
+    private val onEdit: (RoutineEntity) -> Unit,
     private val onDelete: (RoutineEntity) -> Unit
 ) : ListAdapter<RoutineEntity, RoutineListAdapter.ViewHolder>(DIFF) {
 
@@ -24,6 +25,7 @@ class RoutineListAdapter(
                 b.routineDesc.visibility = View.GONE
             }
             b.btnRunRoutine.setOnClickListener { onRun(routine) }
+            b.btnEditRoutine.setOnClickListener { onEdit(routine) }
             b.btnDeleteRoutine.setOnClickListener { onDelete(routine) }
         }
     }

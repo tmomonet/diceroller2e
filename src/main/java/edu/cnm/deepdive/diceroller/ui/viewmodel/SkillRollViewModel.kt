@@ -8,6 +8,8 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.CharacterEntity
 import edu.cnm.deepdive.diceroller.domain.engine.BonusCalculator
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.ProficiencyRank
+import edu.cnm.deepdive.diceroller.domain.enums.RollType
+import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.domain.model.SkillEntry
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -71,27 +73,48 @@ class SkillRollViewModel @Inject constructor() : ViewModel() {
 
     fun selectSkill(skill: SkillEntry) { _selectedSkill.value = skill }
 
-    fun roll(character: CharacterEntity?, activeBuffs: List<BuffEntity>) {
+    fun roll(character: CharacterEntity?, activeBuffs: List<BuffEntity>, historyVm: RollHistoryViewModel? = null) {
         if (character == null) return
         val skill = _selectedSkill.value ?: return
         viewModelScope.launch {
             try {
-                val buffPairs = BonusCalculator.forSkill(skill.displayName, activeBuffs)
-                val result = engine.rollSkill(skill.abilityScore, skill.rank, character.level, skill.itemBonus, buffPairs)
-                _result.value = SkillRollState(skill, result.total, result.dieface!!, result.total - result.dieface)
+                val manualTotal = parseSkillTotals(character.modsJson)[skill.displayName]
+                val result = if (manualTotal != null) {
+                    engine.rollManualCheck(manualTotal)
+                } else {
+                    val buffPairs = BonusCalculator.forSkill(skill.displayName, activeBuffs)
+                    engine.rollSkill(skill.abilityScore, skill.rank, character.level, skill.itemBonus, buffPairs)
+                }
+                val dieface = result.dieface!!
+                val modifier = result.total - dieface
+                _result.value = SkillRollState(skill, result.total, dieface, modifier)
+                historyVm?.push(RollHistoryEntry(
+                    label = skill.displayName,
+                    rollType = RollType.SKILL,
+                    expression = if (modifier >= 0) "+$modifier" else "$modifier",
+                    dieface = dieface,
+                    total = result.total
+                ))
             } catch (e: Exception) {
                 _result.value = null
             }
         }
     }
 
-    fun rollManual() {
+    fun rollManual(historyVm: RollHistoryViewModel? = null) {
         viewModelScope.launch {
             val modifier = _manualModifier.value
             val label = _manualLabel.value.ifBlank { "Manual" }
             val result = engine.rollManualCheck(modifier)
             val syntheticEntry = SkillEntry(label, 0, ProficiencyRank.UNTRAINED, 0)
             _result.value = SkillRollState(syntheticEntry, result.total, result.dieface!!, modifier)
+            historyVm?.push(RollHistoryEntry(
+                label = "Skill: $label",
+                rollType = RollType.SKILL,
+                expression = if (modifier >= 0) "+$modifier" else "$modifier",
+                dieface = result.dieface!!,
+                total = result.total
+            ))
         }
     }
 
@@ -101,6 +124,16 @@ class SkillRollViewModel @Inject constructor() : ViewModel() {
             obj.keys().forEach { key ->
                 val bonus = obj.optJSONObject(key)?.optInt("Item Bonus", 0) ?: 0
                 if (bonus != 0) put(key, bonus)
+            }
+        }
+    } catch (_: Exception) { emptyMap() }
+
+    fun parseSkillTotals(json: String): Map<String, Int> = try {
+        val obj = JSONObject(json)
+        buildMap {
+            obj.keys().forEach { key ->
+                val entry = obj.optJSONObject(key) ?: return@forEach
+                if (entry.has("Skill Total")) put(key, entry.getInt("Skill Total"))
             }
         }
     } catch (_: Exception) { emptyMap() }

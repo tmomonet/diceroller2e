@@ -37,8 +37,12 @@ class RoutineListFragment : Fragment() {
 
         adapter = RoutineListAdapter(
             onRun = { routine ->
-                findNavController().navigate(R.id.action_routineList_to_routineRun,
-                    bundleOf("routineId" to routine.id))
+                requireParentFragment().findNavController()
+                    .navigate(R.id.routineRunFragment, bundleOf("routineId" to routine.id))
+            },
+            onEdit = { routine ->
+                requireParentFragment().findNavController()
+                    .navigate(R.id.routineBuilderFragment, bundleOf("routineId" to routine.id))
             },
             onDelete = { routine -> vm.delete(routine) }
         )
@@ -47,7 +51,7 @@ class RoutineListFragment : Fragment() {
         binding.routineRecycler.adapter = adapter
 
         binding.fabAddRoutine.setOnClickListener {
-            findNavController().navigate(R.id.action_routineList_to_routineBuilder)
+            requireParentFragment().findNavController().navigate(R.id.routineBuilderFragment)
         }
 
         viewLifecycleOwner.lifecycleScope.launch {

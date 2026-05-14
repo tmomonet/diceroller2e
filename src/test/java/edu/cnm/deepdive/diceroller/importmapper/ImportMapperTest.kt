@@ -235,6 +235,72 @@ class ImportMapperTest {
             .forEach { assertEquals(0L, it.spellCasterId) }
     }
 
+    // ── Null field handling ───────────────────────────────────────────────────
+
+    @Test fun `shieldBonus null defaults to 0`() {
+        val modified = json.replace("\"shieldBonus\": \"2\"", "\"shieldBonus\": null")
+        assertEquals(0, ImportMapper.parse(modified).character.shieldBonus)
+    }
+
+    @Test fun `speedBonus null defaults to 0`() {
+        val modified = json.replace("\"speedBonus\": 0", "\"speedBonus\": null")
+        assertEquals(25, ImportMapper.parse(modified).character.speed)
+    }
+
+    @Test fun `null weapons array produces empty weapon list`() {
+        // Lookahead on "spellCasters" identifies the correct closing ] for the weapons array
+        // (naive [\s\S]*?] stops at the first ] inside the array, e.g. "extraDamage": []).
+        val modified = json.replace(
+            Regex(""""weapons"\s*:\s*\[[\s\S]*?\],\s*(?="spellCasters")"""),
+            """"weapons": null,"""
+        )
+        assertEquals(0, ImportMapper.parse(modified).weapons.size)
+    }
+
+    @Test fun `null spellCasters array produces empty caster list`() {
+        // spellCasters is the last key in build; splice in null by cutting from its start to end.
+        val idx = json.indexOf("\"spellCasters\":")
+        val modified = json.substring(0, idx) + "\"spellCasters\": null\n  }\n}"
+        assertEquals(0, ImportMapper.parse(modified).spellCasters.size)
+    }
+
+    @Test fun `null traits on weapon does not crash`() {
+        val modified = json.replace("\"traits\": []", "\"traits\": null")
+        val result = ImportMapper.parse(modified)
+        assertEquals(2, result.weapons.size)
+    }
+
+    @Test fun `null spell list does not crash`() {
+        val modified = json.replace(
+            Regex(""""list"\s*:\s*\[[\s\S]*?]"""),
+            "\"list\": null"
+        )
+        val spells = ImportMapper.parse(modified).spellCasters.firstOrNull()?.spells
+        assertTrue(spells?.isEmpty() ?: true)
+    }
+
+    // ── Deadly/fatal trait lookup ─────────────────────────────────────────────
+
+    @Test fun `lookup fills fatalDie when traits absent`() {
+        val modified = json.replace(
+            Regex(""""weapons"\s*:\s*\[[\s\S]*?\],\s*(?="spellCasters")"""),
+            """"weapons": [{"name":"arquebus","die":"d6","attack":10,"damageBonus":0,"damageType":"P"}],"""
+        )
+        val arquebus = ImportMapper.parse(modified).weapons.first()
+        assertEquals("d12", arquebus.fatalDie)
+        assertEquals("",    arquebus.deadlyDie)
+    }
+
+    @Test fun `explicit deadly trait overrides lookup`() {
+        // crossbow lookup would give d10; explicit trait says d6 — trait must win.
+        val modified = json.replace(
+            Regex(""""weapons"\s*:\s*\[[\s\S]*?\],\s*(?="spellCasters")"""),
+            """"weapons": [{"name":"crossbow","die":"d8","attack":10,"damageBonus":0,"damageType":"P","traits":["deadly-d6"]}],"""
+        )
+        val crossbow = ImportMapper.parse(modified).weapons.first()
+        assertEquals("d6", crossbow.deadlyDie)
+    }
+
     // ── Error cases ───────────────────────────────────────────────────────────
 
     @Test fun `success false throws`() {

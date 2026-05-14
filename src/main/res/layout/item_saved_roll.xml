@@ -34,4 +34,16 @@
         android:text="@string/roll"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"
         android:layout_marginStart="8dp" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnSavedRollMenu"
+        style="@style/Widget.MaterialComponents.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="&#8942;"
+        android:textSize="18sp"
+        android:minWidth="0dp"
+        android:paddingStart="4dp"
+        android:paddingEnd="4dp"
+        android:contentDescription="Roll options" />
 </LinearLayout>

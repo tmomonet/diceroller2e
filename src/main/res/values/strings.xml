@@ -85,6 +85,9 @@
     <string name="steps">Steps</string>
     <string name="add_step">+ Add Step</string>
     <string name="save_routine">Save Routine</string>
+    <string name="step_template">Template</string>
+    <string name="target_ac_hint">Target AC (optional)</string>
+    <string name="save_dc_hint">Save DC (optional)</string>
     <string name="step_label">Step Label</string>
     <string name="damage_expression">Damage Expression</string>
     <string name="remove">Remove</string>
@@ -98,6 +101,59 @@
     <string name="add_saved_roll">Add Saved Roll</string>
 
     <!-- Spell Enrichment -->
-    <string name="aonprd_url_hint">aonprd.com spell URL</string>
+    <string name="aonprd_url_hint">aonprd.com spell URL (optional)</string>
     <string name="fetch">Fetch</string>
+    <string name="enrich_spell">Enrich Spell</string>
+    <string name="spell_name_hint">Spell Name</string>
+    <string name="damage_expression_hint">Damage Expression (e.g. 4d6 or 2d10+5)</string>
+    <string name="heighten_manual_label">Manual Heighten Rule (optional)</string>
+    <string name="heighten_interval_hint">Every +N</string>
+    <string name="heighten_adds_hint">Adds (e.g. 1d6 fire)</string>
+    <string name="spell_dc_hint">Spell DC (auto-filled from character)</string>
+    <string name="spell_level_hint">Level</string>
+
+    <!-- Character management -->
+    <string name="new_character">New Character</string>
+    <string name="open_character">Open Character</string>
+    <string name="create_character">Create Character</string>
+    <string name="switch_character">Switch Character</string>
+    <string name="character_options">Character Options</string>
+    <string name="delete_character">Delete Character</string>
+    <string name="delete_character_confirm">Delete %1$s? This will permanently remove the character and all their data.</string>
+    <string name="edit_skill_modifier">Edit Skill Modifier</string>
+    <string name="skill_total_hint">Total modifier (blank = use character formula)</string>
+    <string name="active_buffs">Active buffs</string>
+    <string name="character_name_hint">Character Name</string>
+    <string name="class_hint">Class (e.g. Fighter)</string>
+    <string name="level_hint">Level</string>
+    <string name="ability_scores">Ability Scores</string>
+    <string name="str_hint">STR</string>
+    <string name="dex_hint">DEX</string>
+    <string name="con_hint">CON</string>
+    <string name="int_hint">INT</string>
+    <string name="wis_hint">WIS</string>
+    <string name="cha_hint">CHA</string>
+    <string name="configure_saves">Configure Saves</string>
+    <string name="proficiency">Proficiency</string>
+
+    <!-- Weapon builder sheet -->
+    <string name="select_weapon">Select Weapon</string>
+    <string name="search_weapons_hint">Search weapons…</string>
+    <string name="striking_rune">Striking Rune</string>
+    <string name="property_runes">Property Runes</string>
+    <string name="flat_damage_bonus">Flat Damage Bonus</string>
+    <string name="use_weapon">Use Weapon</string>
+    <string name="browse_weapons">Browse Weapons</string>
+
+    <!-- Weapon dialog -->
+    <string name="add_weapon">Add Weapon</string>
+    <string name="weapon_name_hint">Weapon Name</string>
+    <string name="die_count_hint">Dice Count (e.g. 2)</string>
+    <string name="damage_bonus_hint">Damage Bonus</string>
+    <string name="attack_bonus_hint">Attack Bonus (total)</string>
+    <string name="damage_type_hint">Damage Type (e.g. slashing)</string>
+    <string name="agile_trait">Agile</string>
+    <string name="deadly_die_label">Deadly Die</string>
+    <string name="fatal_die_label">Fatal Die</string>
+    <string name="edit">Edit</string>
 </resources>

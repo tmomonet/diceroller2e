@@ -18,6 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.databinding.FragmentDamageRollBinding
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.DamageRollViewModel
+import edu.cnm.deepdive.diceroller.ui.viewmodel.RollHistoryViewModel
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -27,6 +28,7 @@ class DamageRollFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val characterVm: CharacterViewModel by activityViewModels()
+    private val historyVm: RollHistoryViewModel by activityViewModels()
     private val vm: DamageRollViewModel by viewModels()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
@@ -82,7 +84,7 @@ class DamageRollFragment : Fragment() {
             }
         }
 
-        binding.rollButton.setOnClickListener { vm.roll() }
+        binding.rollButton.setOnClickListener { vm.roll(historyVm) }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

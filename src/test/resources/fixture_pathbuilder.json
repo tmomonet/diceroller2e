@@ -7,22 +7,22 @@
     "ancestry": "Human",
     "heritage": "Skilled Heritage",
     "background": "Bounty Hunter",
-    "keyAbility": "str",
+    "keyability": "str",
     "abilities": {
       "str": 18,
       "dex": 14,
       "con": 16,
       "int": 10,
       "wis": 12,
-      "cha": 10,
+      "cha": 10
+    },
+    "attributes": {
+      "speed": 25,
+      "speedBonus": 0,
       "ancestryhp": 8,
       "classhp": 10,
       "bonushp": 0,
       "bonushpPerLevel": 0
-    },
-    "attributes": {
-      "speed": 25,
-      "speedBonus": 0
     },
     "acTotal": {
       "acTotal": 22,

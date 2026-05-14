@@ -9,6 +9,8 @@ import edu.cnm.deepdive.diceroller.domain.engine.BonusCalculator
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.AppliesTo
 import edu.cnm.deepdive.diceroller.domain.enums.ProficiencyRank
+import edu.cnm.deepdive.diceroller.domain.enums.RollType
+import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,24 +52,46 @@ class SaveRollViewModel @Inject constructor() : ViewModel() {
 
     fun selectSave(save: SaveType) { _selectedSave.value = save }
 
-    fun rollManual() {
+    fun rollManual(historyVm: RollHistoryViewModel? = null) {
         viewModelScope.launch {
             val modifier = _manualModifier.value
             val save = _selectedSave.value
             val result = engine.rollManualCheck(modifier)
             _result.value = SaveRollState(save, result.total, result.dieface!!, modifier)
+            historyVm?.push(RollHistoryEntry(
+                label = save.label,
+                rollType = RollType.SAVE,
+                expression = if (modifier >= 0) "+$modifier" else "$modifier",
+                dieface = result.dieface!!,
+                total = result.total
+            ))
         }
     }
 
-    fun roll(character: CharacterEntity?, activeBuffs: List<BuffEntity>) {
+    fun roll(character: CharacterEntity?, activeBuffs: List<BuffEntity>, historyVm: RollHistoryViewModel? = null) {
         if (character == null) return
         val save = _selectedSave.value
         viewModelScope.launch {
             try {
-                val (abilityScore, rank, itemBonus) = saveParams(character, save)
-                val buffPairs = BonusCalculator.forSave(save.appliesTo, activeBuffs)
-                val result = engine.rollSkill(abilityScore, rank, character.level, itemBonus, buffPairs)
-                _result.value = SaveRollState(save, result.total, result.dieface!!, result.total - result.dieface)
+                val manualTotals = parseSaveTotals(character.modsJson)
+                val manualTotal = manualTotals[save.label]
+                val result = if (manualTotal != null) {
+                    engine.rollManualCheck(manualTotal)
+                } else {
+                    val (abilityScore, rank, itemBonus) = saveParams(character, save)
+                    val buffPairs = BonusCalculator.forSave(save.appliesTo, activeBuffs)
+                    engine.rollSkill(abilityScore, rank, character.level, itemBonus, buffPairs)
+                }
+                val dieface = result.dieface!!
+                val modifier = result.total - dieface
+                _result.value = SaveRollState(save, result.total, dieface, modifier)
+                historyVm?.push(RollHistoryEntry(
+                    label = save.label,
+                    rollType = RollType.SAVE,
+                    expression = if (modifier >= 0) "+$modifier" else "$modifier",
+                    dieface = dieface,
+                    total = result.total
+                ))
             } catch (e: Exception) {
                 _result.value = null
             }
@@ -89,6 +113,16 @@ class SaveRollViewModel @Inject constructor() : ViewModel() {
             obj.keys().forEach { key ->
                 val bonus = obj.optJSONObject(key)?.optInt("Item Bonus", 0) ?: 0
                 if (bonus != 0) put(key, bonus)
+            }
+        }
+    } catch (_: Exception) { emptyMap() }
+
+    private fun parseSaveTotals(json: String): Map<String, Int> = try {
+        val obj = JSONObject(json)
+        buildMap {
+            SaveType.entries.forEach { save ->
+                val entry = obj.optJSONObject(save.label) ?: return@forEach
+                if (entry.has("Save Total")) put(save.label, entry.getInt("Save Total"))
             }
         }
     } catch (_: Exception) { emptyMap() }

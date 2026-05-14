@@ -21,6 +21,10 @@ class RoomRollRepository @Inject constructor(
     override suspend fun insert(roll: SavedRollEntity): Long =
         savedRollDao.insert(roll)
 
+    override suspend fun update(roll: SavedRollEntity) {
+        savedRollDao.update(roll)
+    }
+
     override suspend fun delete(roll: SavedRollEntity) {
         savedRollDao.delete(roll)
     }

@@ -28,10 +28,11 @@
             android:layout_marginBottom="4dp" />
 
         <TextView
-            android:id="@+id/stepResultDamage"
+            android:id="@+id/stepResultBands"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="monospace"
-            android:textAppearance="?attr/textAppearanceBody2" />
+            android:textAppearance="?attr/textAppearanceBody2"
+            android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

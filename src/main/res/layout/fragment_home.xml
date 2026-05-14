@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView
+<androidx.core.widget.NestedScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
@@ -11,51 +10,66 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/characterCard"
+        <!-- Characters section -->
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp">
+            android:text="Characters"
+            android:textAppearance="?attr/textAppearanceOverline"
+            android:layout_marginBottom="4dp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/charactersRecycler"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false"
+            android:clipToPadding="false" />
 
-                <TextView
-                    android:id="@+id/characterName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceHeadline5"
-                    android:text="@string/no_character_loaded" />
+        <TextView
+            android:id="@+id/emptyCharactersText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="No characters yet"
+            android:gravity="center"
+            android:textAppearance="?attr/textAppearanceBody2"
+            android:textColor="?android:attr/textColorSecondary"
+            android:paddingTop="12dp"
+            android:paddingBottom="4dp"
+            android:visibility="gone" />
 
-                <TextView
-                    android:id="@+id/characterSubtitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBody1" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnAddCharacter"
+            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Add Character" />
 
-        <!-- Primary chips row -->
+        <com.google.android.material.divider.MaterialDivider
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="16dp" />
+
+        <!-- Primary roll button -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnRoll"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:text="Roll"
+            android:textSize="16sp" />
+
+        <!-- Persistent feature chips -->
         <com.google.android.material.chip.ChipGroup
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp">
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/chipRolls"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/rolls" />
+            android:layout_height="wrap_content">
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipBuffs"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/buffs"
-                android:enabled="false" />
+                android:text="@string/buffs" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipRoutines"
@@ -64,34 +78,12 @@
                 android:text="@string/routines" />
 
             <com.google.android.material.chip.Chip
-                android:id="@+id/chipSavedRolls"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/saved_rolls" />
-
-            <com.google.android.material.chip.Chip
                 android:id="@+id/chipHistory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/history" />
+
         </com.google.android.material.chip.ChipGroup>
 
-        <!-- Shown only when no character is loaded -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnImportPathbuilder"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/import_pathbuilder"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnRollManually"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/roll_manually"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:visibility="gone" />
-
     </LinearLayout>
-</ScrollView>
+</androidx.core.widget.NestedScrollView>

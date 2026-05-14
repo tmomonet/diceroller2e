@@ -62,4 +62,13 @@ class BuffViewModel @Inject constructor(
     fun delete(buff: BuffEntity) {
         viewModelScope.launch { buffRepo.delete(buff) }
     }
+
+    // TODO: Negative Conditions (stretch goal)
+    // When conditions are added, expose:
+    //   val conditions: StateFlow<List<ConditionEntry>> (or re-use buffs with value < 0)
+    //   fun applyCondition(type: PredefinedCondition, severity: Int)
+    //   fun decrementCondition(conditionId: Long) — for Frightened end-of-turn reduction
+    //   fun clearCondition(conditionId: Long)
+    // BonusCalculator.forSkill / forSave / forAttack already accept negative-value pairs, so
+    // condition penalties will flow through automatically once BuffEntities exist for them.
 }

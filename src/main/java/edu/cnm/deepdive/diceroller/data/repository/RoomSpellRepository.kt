@@ -24,6 +24,10 @@ class RoomSpellRepository @Inject constructor(
     override suspend fun getSpellByName(casterId: Long, name: String): SpellEntity? =
         spellDao.getByName(casterId, name)
 
+    override suspend fun insertSpell(spell: SpellEntity) {
+        spellDao.insertAll(listOf(spell))
+    }
+
     override suspend fun updateSpell(spell: SpellEntity) {
         spellDao.update(spell)
     }

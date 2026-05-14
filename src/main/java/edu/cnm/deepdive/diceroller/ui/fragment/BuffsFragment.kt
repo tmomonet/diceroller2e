@@ -104,4 +104,29 @@ class BuffsFragment : Fragment() {
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
+
+    // TODO: Negative Conditions (stretch goal)
+    // PF2e common conditions that impose penalties rather than bonuses:
+    //   Frightened N  → -N to all checks/DCs (reduces by 1 per turn at end of turn)
+    //   Sickened N    → -N to all checks and DCs; must spend action to attempt to recover
+    //   Clumsy N      → -N to DEX-based checks (AC, Reflex, Acrobatics, Stealth, Thievery)
+    //   Enfeebled N   → -N to STR-based checks (Athletics, melee damage)
+    //   Stunned N     → lose N actions; also treated as Flat-Footed
+    //   Flat-Footed   → -2 circumstance penalty to AC
+    //   Off-Guard     → same as Flat-Footed in Remaster
+    //   Stupefied N   → -N to INT/WIS/CHA-based checks and spell attack rolls/DCs
+    //   Drained N     → -N to CON-based checks; max HP reduced by N × level
+    //   Slowed N      → lose N actions per round
+    //
+    // Integration plan:
+    //   1. Add a PredefinedCondition enum or data class listing the above with:
+    //      - name, severity (Int, 0 means boolean), affected AppliesTo values, BonusType.CIRCUMSTANCE
+    //   2. Add a "Conditions" section above the custom buffs list in this fragment.
+    //      Show the common conditions as chips with +/- steppers for conditions with severity N.
+    //   3. Each active condition creates a negative-value BuffEntity (or a parallel ConditionEntity
+    //      if we want separate Room table) for the character.
+    //   4. BonusCalculator already handles negative values for circumstance bonuses, so roll
+    //      ViewModels should apply them automatically once the BuffEntity is present.
+    //   5. Frightened's end-of-turn reduction is a session concern — store current severity
+    //      in the condition entity; expose a "End turn" button or per-round decrement UI.
 }

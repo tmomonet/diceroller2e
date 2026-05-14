@@ -60,6 +60,10 @@ class SavedRollsViewModel @Inject constructor(
         viewModelScope.launch { rollRepo.insert(roll) }
     }
 
+    fun update(roll: SavedRollEntity) {
+        viewModelScope.launch { rollRepo.update(roll) }
+    }
+
     fun delete(roll: SavedRollEntity) {
         viewModelScope.launch { rollRepo.delete(roll) }
     }

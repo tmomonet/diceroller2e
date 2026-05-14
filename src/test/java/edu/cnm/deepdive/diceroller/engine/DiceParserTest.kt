@@ -116,7 +116,28 @@ class DiceParserTest {
     }
 
     @Test
-    fun `dice without count throws`() {
-        assertThrows(IllegalArgumentException::class.java) { DiceParser.parse("d8") }
+    fun `bare dice without count defaults to count 1`() {
+        val terms = DiceParser.parse("d8")
+        assertEquals(1, terms.size)
+        assertEquals(1, terms[0].count)
+        assertEquals(8, terms[0].sides)
+    }
+
+    @Test
+    fun `bare dice with type tag defaults to count 1`() {
+        val terms = DiceParser.parse("d6(fire)")
+        assertEquals(1, terms.size)
+        assertEquals(1, terms[0].count)
+        assertEquals(6, terms[0].sides)
+        assertEquals("fire", terms[0].typeTag)
+    }
+
+    @Test
+    fun `bare dice in multi-term expression`() {
+        val terms = DiceParser.parse("d20+25")
+        assertEquals(2, terms.size)
+        assertEquals(1, terms[0].count)
+        assertEquals(20, terms[0].sides)
+        assertEquals(25, terms[1].flatValue)
     }
 }

@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
 import edu.cnm.deepdive.diceroller.domain.engine.DamageExpressionBuilder
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
+import edu.cnm.deepdive.diceroller.domain.enums.RollType
+import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -49,7 +51,7 @@ class DamageRollViewModel @Inject constructor() : ViewModel() {
     fun selectWeapon(weapon: WeaponEntity?) { _selectedWeapon.value = weapon }
     fun setCustomExpression(expr: String) { _customExpression.value = expr }
 
-    fun roll() {
+    fun roll(historyVm: RollHistoryViewModel? = null) {
         val weapon = _selectedWeapon.value
         val expr = if (weapon != null) {
             DamageExpressionBuilder.buildWeaponExpression(weapon)
@@ -68,6 +70,15 @@ class DamageRollViewModel @Inject constructor() : ViewModel() {
                     breakdown = result.regular.terms
                         .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
                 )
+                val label = weapon?.displayName?.let { "Damage: $it" } ?: "Damage: $expr"
+                historyVm?.push(RollHistoryEntry(
+                    label = label,
+                    rollType = RollType.DAMAGE,
+                    expression = expr,
+                    dieface = 0,
+                    total = result.regular.total,
+                    damage = result.regular.total
+                ))
             } catch (e: Exception) {
                 _error.value = "Invalid expression: ${e.message}"
             }

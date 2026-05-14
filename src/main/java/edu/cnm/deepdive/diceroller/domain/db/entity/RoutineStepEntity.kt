@@ -26,5 +26,8 @@ data class RoutineStepEntity(
     val attackBonusOverride: Int? = null,
     val weaponId: Long? = null,
     val damageExpression: String,
-    val critDamageExpression: String
+    val critDamageExpression: String,
+    val stepTemplate: String = "ATTACK_DAMAGE",
+    val targetAc: Int? = null,
+    val saveDc: Int? = null
 )

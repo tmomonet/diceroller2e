@@ -16,7 +16,8 @@ object HeightenResolver {
 
         val perLevel = rules.firstOrNull { it.type == HeightenType.PER_LEVEL }
         if (perLevel != null && perLevel.levelInterval != null && perLevel.additionalDamage != null) {
-            val intervals = (castLevel - baseSpellLevel) / perLevel.levelInterval
+            val effectiveBase = baseSpellLevel.coerceAtLeast(1)
+            val intervals = (castLevel - effectiveBase) / perLevel.levelInterval
             if (intervals > 0) {
                 val extra = scaleExpression(perLevel.additionalDamage, intervals)
                 if (extra != null) return "$baseExpression+$extra"

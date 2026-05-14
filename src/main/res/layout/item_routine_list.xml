@@ -36,6 +36,14 @@
         android:layout_marginStart="4dp" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnEditRoutine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/edit"
+        style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+        android:layout_marginStart="4dp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/btnDeleteRoutine"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

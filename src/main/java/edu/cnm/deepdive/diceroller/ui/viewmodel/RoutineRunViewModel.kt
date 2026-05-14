@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.cnm.deepdive.diceroller.domain.db.entity.RoutineStepEntity
+import edu.cnm.deepdive.diceroller.domain.engine.AcBand
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
+import edu.cnm.deepdive.diceroller.domain.enums.StepTemplate
 import edu.cnm.deepdive.diceroller.domain.repository.RoutineRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -17,11 +19,17 @@ import javax.inject.Inject
 
 data class StepResult(
     val label: String,
-    val attackTotal: Int?,
-    val dieface: Int?,
-    val regularDamage: Int,
-    val critDamage: Int,
-    val damageBreakdown: String,
+    val template: StepTemplate,
+    val targetAc: Int? = null,
+    val saveDc: Int? = null,
+    val attackTotal: Int? = null,
+    val dieface: Int? = null,
+    val determinedBand: AcBand? = null,   // non-null when targetAc was set
+    val baseDamage: Int = 0,              // raw rolled damage before band modifier
+    val regularDamage: Int = 0,           // used for combined total
+    val critDamage: Int = 0,
+    val halfDamage: Int = 0,
+    val damageBreakdown: String = "",
     val isNat20: Boolean = false,
     val isNat1: Boolean = false
 )
@@ -47,9 +55,7 @@ class RoutineRunViewModel @Inject constructor(
             _loading.value = true
             try {
                 val steps = routineRepo.getStepsForRoutine(routineId).first()
-                val jobs = steps.map { step ->
-                    async { rollStep(step) }
-                }
+                val jobs = steps.map { step -> async { rollStep(step) } }
                 val results = jobs.awaitAll()
                 _stepResults.value = results
                 _combinedDamage.value = results.sumOf { it.regularDamage }
@@ -60,42 +66,108 @@ class RoutineRunViewModel @Inject constructor(
     }
 
     private fun rollStep(step: RoutineStepEntity): StepResult {
+        val template = try { StepTemplate.valueOf(step.stepTemplate) } catch (e: Exception) { StepTemplate.ATTACK_DAMAGE }
         return try {
-            if (step.damageExpression.isBlank()) {
-                return StepResult(label = step.label, attackTotal = null, dieface = null,
-                    regularDamage = 0, critDamage = 0, damageBreakdown = "No expression")
-            }
-            val damageResult = engine.rollDamage(step.damageExpression)
-            val dmg = damageResult.regular.total
-
-            if (step.hasAttackRoll) {
-                val attackResult = engine.rollManualCheck(step.mapPenalty)
-                val isNat20 = AcBandClassifier.isNat20(attackResult.dieface ?: 0)
-                StepResult(
-                    label = step.label,
-                    attackTotal = attackResult.total,
-                    dieface = attackResult.dieface,
-                    regularDamage = dmg,
-                    critDamage = dmg * 2,
-                    damageBreakdown = damageResult.regular.terms
-                        .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" },
-                    isNat20 = isNat20,
-                    isNat1 = AcBandClassifier.isNat1(attackResult.dieface ?: 0)
-                )
-            } else {
-                StepResult(
-                    label = step.label,
-                    attackTotal = null,
-                    dieface = null,
-                    regularDamage = dmg,
-                    critDamage = dmg * 2,
-                    damageBreakdown = damageResult.regular.terms
-                        .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
-                )
+            when (template) {
+                StepTemplate.ATTACK_DAMAGE -> rollAttackDamage(step, template)
+                StepTemplate.SKILL_CHECK   -> rollSkillCheck(step, template)
+                StepTemplate.BASIC_SAVE    -> rollBasicSave(step, template)
             }
         } catch (e: Exception) {
-            StepResult(label = step.label, attackTotal = null, dieface = null,
-                regularDamage = 0, critDamage = 0, damageBreakdown = "Error: ${e.message}")
+            StepResult(label = step.label, template = template, damageBreakdown = "Error: ${e.message}")
         }
+    }
+
+    private fun rollAttackDamage(step: RoutineStepEntity, template: StepTemplate): StepResult {
+        val attackResult = engine.rollManualCheck(step.mapPenalty)
+        val dieface = attackResult.dieface ?: 0
+        val isNat20 = AcBandClassifier.isNat20(dieface)
+        val isNat1  = AcBandClassifier.isNat1(dieface)
+
+        // Classify band if AC is set, applying PF2e nat20/nat1 degree shift.
+        val band = step.targetAc?.let { ac ->
+            var b = AcBandClassifier.classify(attackResult.total, ac)
+            if (isNat20) b = b.upgraded()
+            if (isNat1)  b = b.downgraded()
+            b
+        }
+
+        val damageResult = if (step.damageExpression.isNotBlank()) engine.rollDamage(step.damageExpression) else null
+        val base = damageResult?.regular?.total ?: 0
+        val breakdown = damageResult?.regular?.terms
+            ?.joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
+            ?: "No expression"
+
+        val actual = when (band) {
+            AcBand.CRIT_SUCCESS -> base * 2
+            AcBand.SUCCESS      -> base
+            AcBand.FAILURE,
+            AcBand.CRIT_FAILURE -> 0
+            null                -> base   // AC unknown — assume hit for combined total
+        }
+
+        return StepResult(
+            label = step.label,
+            template = template,
+            targetAc = step.targetAc,
+            attackTotal = attackResult.total,
+            dieface = dieface,
+            determinedBand = band,
+            baseDamage = base,
+            regularDamage = actual,
+            critDamage = base * 2,
+            halfDamage = base / 2,
+            damageBreakdown = breakdown,
+            isNat20 = isNat20,
+            isNat1 = isNat1
+        )
+    }
+
+    private fun rollSkillCheck(step: RoutineStepEntity, template: StepTemplate): StepResult {
+        val result = engine.rollManualCheck(step.mapPenalty)
+        return StepResult(
+            label = step.label,
+            template = template,
+            attackTotal = result.total,
+            dieface = result.dieface,
+            isNat20 = AcBandClassifier.isNat20(result.dieface ?: 0),
+            isNat1  = AcBandClassifier.isNat1(result.dieface ?: 0)
+        )
+    }
+
+    private fun rollBasicSave(step: RoutineStepEntity, template: StepTemplate): StepResult {
+        if (step.damageExpression.isBlank()) return StepResult(
+            label = step.label, template = template, saveDc = step.saveDc,
+            damageBreakdown = "No expression"
+        )
+        val damageResult = engine.rollDamage(step.damageExpression)
+        val base = damageResult.regular.total
+        val breakdown = damageResult.regular.terms
+            .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
+        return StepResult(
+            label = step.label,
+            template = template,
+            saveDc = step.saveDc,
+            baseDamage = base,
+            regularDamage = base,
+            critDamage = base * 2,
+            halfDamage = base / 2,
+            damageBreakdown = breakdown
+        )
+    }
+
+    // PF2e §2: nat 20 upgrades one degree, nat 1 downgrades one degree.
+    private fun AcBand.upgraded(): AcBand = when (this) {
+        AcBand.CRIT_FAILURE -> AcBand.FAILURE
+        AcBand.FAILURE      -> AcBand.SUCCESS
+        AcBand.SUCCESS      -> AcBand.CRIT_SUCCESS
+        AcBand.CRIT_SUCCESS -> AcBand.CRIT_SUCCESS
+    }
+
+    private fun AcBand.downgraded(): AcBand = when (this) {
+        AcBand.CRIT_SUCCESS -> AcBand.SUCCESS
+        AcBand.SUCCESS      -> AcBand.FAILURE
+        AcBand.FAILURE      -> AcBand.CRIT_FAILURE
+        AcBand.CRIT_FAILURE -> AcBand.CRIT_FAILURE
     }
 }

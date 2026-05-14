@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface WeaponDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(weapon: WeaponEntity): Long
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(weapons: List<WeaponEntity>)
 
     @Delete

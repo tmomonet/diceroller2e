@@ -38,6 +38,18 @@ class SpellEnrichmentFragment : Fragment() {
 
         binding.urlInput.doAfterTextChanged { t -> vm.setUrl(t?.toString() ?: "") }
         binding.btnFetch.setOnClickListener { vm.fetch() }
+
+        binding.manualNameInput.doAfterTextChanged { t ->
+            vm.setManualName(t?.toString() ?: "")
+            binding.btnSaveEnrich.isEnabled = !t.isNullOrBlank()
+        }
+        binding.manualSpellLevelInput.doAfterTextChanged { t ->
+            vm.setManualSpellLevel(t?.toString()?.toIntOrNull() ?: 1)
+        }
+        binding.manualDamageInput.doAfterTextChanged { t -> vm.setManualDamage(t?.toString() ?: "") }
+        binding.heightenIntervalInput.doAfterTextChanged { t -> vm.setManualHeightenInterval(t?.toString() ?: "1") }
+        binding.heightenDmgInput.doAfterTextChanged { t -> vm.setManualHeightenDmg(t?.toString() ?: "") }
+
         binding.btnSaveEnrich.setOnClickListener { vm.save(casterId) }
 
         viewLifecycleOwner.lifecycleScope.launch {
@@ -52,17 +64,30 @@ class SpellEnrichmentFragment : Fragment() {
                     vm.preview.collect { preview ->
                         if (preview == null) {
                             binding.enrichPreviewCard.visibility = View.GONE
-                            binding.btnSaveEnrich.isEnabled = false
                         } else {
                             binding.enrichPreviewCard.visibility = View.VISIBLE
                             binding.enrichPreviewName.text = preview.name
                             binding.enrichPreviewDetails.text = buildString {
-                                preview.savingThrow?.let { appendLine("Saving Throw: $it${if (preview.isBasicSave) " (basic)" else ""}") }
-                                preview.baseDamageExpression?.let { appendLine("Damage: $it") }
+                                preview.savingThrow?.let {
+                                    appendLine("Saving Throw: $it${if (preview.isBasicSave) " (basic)" else ""}")
+                                }
+                                preview.baseDamageExpression?.let { appendLine("Damage (scraped): $it") }
                                 if (!preview.heightenRulesJson.isNullOrBlank()) appendLine("Heighten rules found")
                             }.trimEnd()
-                            binding.btnSaveEnrich.isEnabled = true
                         }
+                    }
+                }
+                launch {
+                    vm.manualName.collect { name ->
+                        if (binding.manualNameInput.text?.toString() != name)
+                            binding.manualNameInput.setText(name)
+                        binding.btnSaveEnrich.isEnabled = name.isNotBlank()
+                    }
+                }
+                launch {
+                    vm.manualDamage.collect { dmg ->
+                        if (binding.manualDamageInput.text?.toString() != dmg)
+                            binding.manualDamageInput.setText(dmg)
                     }
                 }
                 launch {

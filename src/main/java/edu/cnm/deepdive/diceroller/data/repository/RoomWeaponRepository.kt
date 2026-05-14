@@ -14,4 +14,7 @@ class RoomWeaponRepository @Inject constructor(
 
     override fun getForCharacter(characterId: Long): Flow<List<WeaponEntity>> =
         weaponDao.getForCharacter(characterId)
+
+    override suspend fun insert(weapon: WeaponEntity): Long = weaponDao.insert(weapon)
+    override suspend fun delete(weapon: WeaponEntity) = weaponDao.delete(weapon)
 }

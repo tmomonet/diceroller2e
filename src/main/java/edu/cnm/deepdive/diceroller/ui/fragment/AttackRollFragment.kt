@@ -19,6 +19,7 @@ import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentAttackRollBinding
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
+import edu.cnm.deepdive.diceroller.ui.sheet.WeaponBuilderSheet
 import edu.cnm.deepdive.diceroller.ui.viewmodel.AttackRollViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
@@ -82,7 +83,10 @@ class AttackRollFragment : Fragment() {
                                 }
                                 override fun onNothingSelected(parent: AdapterView<*>) {}
                             }
-                            vm.selectWeapon(weapons[0])
+                            // Only auto-select on first load; preserve selection on tab-switch re-emissions
+                            if (vm.selectedWeapon.value == null || vm.selectedWeapon.value !in weapons) {
+                                vm.selectWeapon(weapons[0])
+                            }
                         }
                     }
                 }
@@ -119,7 +123,8 @@ class AttackRollFragment : Fragment() {
                         if (state == null) { binding.resultCard.visibility = View.GONE; return@collect }
                         binding.resultCard.visibility = View.VISIBLE
                         binding.rollTotal.text = "Roll: ${state.rollTotal}"
-                        binding.rollDetail.text = "d20: ${state.dieface}  +${state.totalModifier - state.dieface} mod"
+                        val modStr = if (state.totalModifier >= 0) "+${state.totalModifier}" else "${state.totalModifier}"
+                        binding.rollDetail.text = "d20: ${state.dieface}  ${modStr}"
                         when {
                             state.isNat20 -> binding.natBanner.text = "NAT 20!"
                             state.isNat1  -> binding.natBanner.text = "NAT 1"
@@ -150,6 +155,17 @@ class AttackRollFragment : Fragment() {
                 vm.roll(buffVm.buffs.value.filter { it.active }, historyVm)
             }
         }
+
+        childFragmentManager.setFragmentResultListener(WeaponBuilderSheet.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
+            val characterId = characterVm.character.value?.id
+            if (characterId == null) {
+                Snackbar.make(binding.root, "Load a character first to save a weapon", Snackbar.LENGTH_SHORT).show()
+                return@setFragmentResultListener
+            }
+            characterVm.addWeapon(WeaponBuilderSheet.weaponEntityFromBundle(bundle, characterId))
+        }
+
+        binding.fabAddWeapon.setOnClickListener { WeaponBuilderSheet.show(childFragmentManager) }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

@@ -5,19 +5,25 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import edu.cnm.deepdive.diceroller.domain.db.entity.RoutineEntity
 import edu.cnm.deepdive.diceroller.domain.db.entity.RoutineStepEntity
+import edu.cnm.deepdive.diceroller.domain.enums.StepTemplate
 import edu.cnm.deepdive.diceroller.domain.repository.RoutineRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class StepDraft(
+    val draftId: Long = System.nanoTime(),
     val label: String = "",
-    val hasAttackRoll: Boolean = true,
+    val stepTemplate: StepTemplate = StepTemplate.ATTACK_DAMAGE,
     val mapPenalty: Int = 0,
     val weaponId: Long? = null,
     val damageExpression: String = "",
-    val critDamageExpression: String = ""
+    val critDamageExpression: String = "",
+    val targetAc: Int? = null,
+    val saveDc: Int? = null,
+    val isAgile: Boolean = false
 )
 
 @HiltViewModel
@@ -37,8 +43,37 @@ class RoutineBuilderViewModel @Inject constructor(
     private val _saved = MutableStateFlow(false)
     val saved: StateFlow<Boolean> = _saved
 
+    private var editingRoutineId: Long? = null
+
     fun setName(n: String) { _name.value = n }
     fun setDescription(d: String) { _description.value = d }
+
+    fun loadRoutine(routineId: Long) {
+        if (routineId == 0L) return
+        editingRoutineId = routineId
+        viewModelScope.launch {
+            val steps = routineRepo.getStepsForRoutine(routineId).first()
+            _steps.value = steps.map { s ->
+                StepDraft(
+                    draftId = s.id,
+                    label = s.label,
+                    stepTemplate = parseTemplate(s.stepTemplate),
+                    mapPenalty = s.mapPenalty,
+                    weaponId = s.weaponId,
+                    damageExpression = s.damageExpression,
+                    critDamageExpression = s.critDamageExpression,
+                    targetAc = s.targetAc,
+                    saveDc = s.saveDc,
+                    isAgile = s.agile
+                )
+            }
+            val routine = routineRepo.getAll().first().find { it.id == routineId }
+            if (routine != null) {
+                _name.value = routine.name
+                _description.value = routine.description ?: ""
+            }
+        }
+    }
 
     fun addStep() {
         _steps.value = _steps.value + StepDraft(label = "Step ${_steps.value.size + 1}")
@@ -53,20 +88,38 @@ class RoutineBuilderViewModel @Inject constructor(
     }
 
     fun save(characterId: Long?) {
-        val routine = RoutineEntity(name = _name.value.trim(), description = _description.value.trim().ifBlank { null }, characterId = characterId)
         viewModelScope.launch {
-            val routineId = routineRepo.insert(routine)
+            val existingId = editingRoutineId
+            val routineId = if (existingId != null) {
+                routineRepo.update(RoutineEntity(
+                    id = existingId,
+                    name = _name.value.trim(),
+                    description = _description.value.trim().ifBlank { null },
+                    characterId = characterId
+                ))
+                routineRepo.deleteStepsForRoutine(existingId)
+                existingId
+            } else {
+                routineRepo.insert(RoutineEntity(
+                    name = _name.value.trim(),
+                    description = _description.value.trim().ifBlank { null },
+                    characterId = characterId
+                ))
+            }
             val steps = _steps.value.mapIndexed { i, draft ->
                 RoutineStepEntity(
                     routineId = routineId,
                     stepOrder = i,
                     label = draft.label,
-                    hasAttackRoll = draft.hasAttackRoll,
+                    hasAttackRoll = draft.stepTemplate != StepTemplate.BASIC_SAVE,
                     mapPenalty = draft.mapPenalty,
-                    agile = false,
+                    agile = draft.isAgile,
                     weaponId = draft.weaponId,
                     damageExpression = draft.damageExpression,
-                    critDamageExpression = draft.critDamageExpression
+                    critDamageExpression = draft.critDamageExpression,
+                    stepTemplate = draft.stepTemplate.name,
+                    targetAc = draft.targetAc,
+                    saveDc = draft.saveDc
                 )
             }
             routineRepo.insertSteps(steps)
@@ -75,4 +128,7 @@ class RoutineBuilderViewModel @Inject constructor(
     }
 
     fun resetSaved() { _saved.value = false }
+
+    private fun parseTemplate(raw: String) =
+        try { StepTemplate.valueOf(raw) } catch (e: Exception) { StepTemplate.ATTACK_DAMAGE }
 }

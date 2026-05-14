@@ -49,10 +49,16 @@ class AonprdScraper(private val client: OkHttpClient = OkHttpClient()) {
         return savingThrowPattern.find(text)?.groupValues?.get(1)
     }
 
-    private fun extractDamageExpression(text: String): String? {
-        // Match patterns like 4d6 fire, 2d10+5 bludgeoning etc.
-        val dicePattern = Regex("""(\d+d\d+(?:[+-]\d+)?)\s+\w+""")
-        return dicePattern.find(text)?.groupValues?.get(1)
+    internal fun extractDamageExpression(text: String): String? {
+        // Prefer explicit "Damage XdY" label (most AoN spell pages use this)
+        val labeled = Regex("""Damage\s+(\d+d\d+(?:[+-]\d+)?)""", RegexOption.IGNORE_CASE)
+        labeled.find(text)?.let { return it.groupValues[1] }
+
+        // Fallback: dice expression followed by a recognised damage-type keyword
+        val types = "fire|cold|electricity|acid|sonic|positive|negative|mental|poison|persistent|" +
+                "bludgeoning|piercing|slashing|force|chaotic|evil|good|lawful|spirit|void|vitality"
+        val typed = Regex("""(\d+d\d+(?:[+-]\d+)?)\s+(?:$types)""", RegexOption.IGNORE_CASE)
+        return typed.find(text)?.groupValues?.get(1)
     }
 
     private fun extractHeightenRules(text: String): String? {

@@ -6,5 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface CharacterRepository {
     fun getFirstCharacter(): Flow<CharacterEntity?>
+    fun getAll(): Flow<List<CharacterEntity>>
+    fun getById(id: Long): Flow<CharacterEntity?>
     suspend fun importCharacter(pending: PendingImport)
+    suspend fun insert(character: CharacterEntity): Long
+    suspend fun update(character: CharacterEntity)
+    suspend fun delete(character: CharacterEntity)
 }

@@ -33,12 +33,34 @@
             android:text="@string/mode_manual" />
     </RadioGroup>
 
+    <!-- Active buffs strip (character mode only, hidden when no buffs) -->
+    <HorizontalScrollView
+        android:id="@+id/buffScrollView"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:fillViewport="false"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/modeToggle"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/activeBuffsGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:paddingStart="0dp"
+            android:paddingEnd="8dp"
+            app:singleLine="true" />
+    </HorizontalScrollView>
+
     <!-- Character panel: RecyclerView fills remaining space -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/skillList"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/modeToggle"
+        app:layout_constraintTop_toBottomOf="@id/buffScrollView"
         app:layout_constraintBottom_toTopOf="@id/rollButton"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -51,7 +73,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:visibility="gone"
-        app:layout_constraintTop_toBottomOf="@id/modeToggle"
+        app:layout_constraintTop_toBottomOf="@id/buffScrollView"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 

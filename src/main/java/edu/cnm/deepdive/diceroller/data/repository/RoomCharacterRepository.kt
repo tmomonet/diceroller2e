@@ -28,10 +28,14 @@ class RoomCharacterRepository @Inject constructor(
     override fun getFirstCharacter(): Flow<CharacterEntity?> =
         characterDao.getAll().map { it.firstOrNull() }
 
+    override fun getAll(): Flow<List<CharacterEntity>> = characterDao.getAll()
+    override fun getById(id: Long): Flow<CharacterEntity?> = characterDao.getById(id)
+    override suspend fun insert(character: CharacterEntity): Long = characterDao.insert(character)
+    override suspend fun update(character: CharacterEntity) = characterDao.update(character)
+    override suspend fun delete(character: CharacterEntity) = characterDao.delete(character)
+
     override suspend fun importCharacter(pending: PendingImport) {
         db.withTransaction {
-            characterDao.getAllOnce().forEach { characterDao.delete(it) }
-
             val characterId = characterDao.insert(pending.character)
 
             weaponDao.insertAll(pending.weapons.map { it.copy(characterId = characterId) })

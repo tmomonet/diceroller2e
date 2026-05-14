@@ -11,7 +11,8 @@ import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.domain.model.SkillEntry
 
 class SkillAdapter(
-    private val onClick: (SkillEntry) -> Unit
+    private val onClick: (SkillEntry) -> Unit,
+    private val onLongClick: ((SkillEntry) -> Unit)? = null
 ) : ListAdapter<SkillEntry, SkillAdapter.ViewHolder>(DiffCallback) {
 
     private var selectedPosition = RecyclerView.NO_ID.toInt()
@@ -30,6 +31,10 @@ class SkillAdapter(
                 notifyItemChanged(prev)
                 notifyItemChanged(selectedPosition)
                 onClick(entry)
+            }
+            itemView.setOnLongClickListener {
+                onLongClick?.invoke(entry)
+                onLongClick != null
             }
         }
     }

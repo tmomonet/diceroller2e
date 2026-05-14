@@ -44,12 +44,11 @@ class SavedRollsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         adapter = SavedRollsAdapter(
-            onRoll = { roll ->
-                vm.rollSaved(roll, historyVm)
-            },
+            onRoll = { roll -> vm.rollSaved(roll, historyVm) },
+            onEdit = { roll -> showEditDialog(roll) },
             onDelete = { roll ->
                 MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Delete ${roll.name}?")
+                    .setTitle("Delete \"${roll.name}\"?")
                     .setPositiveButton("Delete") { _, _ -> vm.delete(roll) }
                     .setNegativeButton("Cancel", null)
                     .show()
@@ -84,9 +83,18 @@ class SavedRollsFragment : Fragment() {
         }
     }
 
-    private fun showAddDialog() {
-        val nameInput = TextInputEditText(requireContext()).apply { hint = "Name" }
-        val exprInput = TextInputEditText(requireContext()).apply { hint = "Expression (e.g. 2d6+3)" }
+    private fun showAddDialog() = showRollDialog(existing = null)
+
+    private fun showEditDialog(roll: SavedRollEntity) = showRollDialog(existing = roll)
+
+    private fun showRollDialog(existing: SavedRollEntity?) {
+        val nameInput = TextInputEditText(requireContext()).apply {
+            setText(existing?.name ?: "")
+        }
+        val exprInput = TextInputEditText(requireContext()).apply {
+            setText(existing?.expression ?: "")
+            hint = "e.g. 2d6+3"
+        }
 
         val container = android.widget.LinearLayout(requireContext()).apply {
             orientation = android.widget.LinearLayout.VERTICAL
@@ -101,19 +109,24 @@ class SavedRollsFragment : Fragment() {
             })
         }
 
+        val title = if (existing == null) "Add Saved Roll" else "Edit Saved Roll"
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Add Saved Roll")
+            .setTitle(title)
             .setView(container)
             .setPositiveButton("Save") { _, _ ->
                 val name = nameInput.text?.toString()?.trim().orEmpty()
                 val expr = exprInput.text?.toString()?.trim().orEmpty()
                 if (name.isNotBlank() && expr.isNotBlank()) {
-                    vm.insert(SavedRollEntity(
-                        name = name,
-                        expression = expr,
-                        rollType = RollType.DAMAGE,
-                        characterId = characterVm.character.value?.id
-                    ))
+                    if (existing != null) {
+                        vm.update(existing.copy(name = name, expression = expr))
+                    } else {
+                        vm.insert(SavedRollEntity(
+                            name = name,
+                            expression = expr,
+                            rollType = RollType.DAMAGE,
+                            characterId = characterVm.character.value?.id
+                        ))
+                    }
                 }
             }
             .setNegativeButton("Cancel", null)

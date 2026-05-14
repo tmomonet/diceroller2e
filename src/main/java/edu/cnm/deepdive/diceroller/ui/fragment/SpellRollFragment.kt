@@ -13,6 +13,8 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.core.os.bundleOf
+import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.R
@@ -71,8 +73,18 @@ class SpellRollFragment : Fragment() {
             vm.setManualDamageExpr(text?.toString() ?: "")
         }
 
+        // Spell DC: user can type to override auto-computed value
+        binding.spellDcInput.doAfterTextChanged { text ->
+            vm.setSpellDc(text?.toString()?.toIntOrNull() ?: 0)
+        }
+
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    characterVm.character.collect { character ->
+                        vm.setCharacter(character)
+                    }
+                }
                 launch {
                     characterVm.spellCasters.collect { casters ->
                         val names = casters.map { it.name }
@@ -111,6 +123,14 @@ class SpellRollFragment : Fragment() {
                     }
                 }
                 launch {
+                    // Auto-populate DC field from computed value; equality guard prevents cursor jump
+                    vm.spellDc.collect { dc ->
+                        val dcStr = if (dc > 0) dc.toString() else ""
+                        if (binding.spellDcInput.text?.toString() != dcStr)
+                            binding.spellDcInput.setText(dcStr)
+                    }
+                }
+                launch {
                     vm.error.collect { msg ->
                         if (msg != null) Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
                     }
@@ -123,13 +143,23 @@ class SpellRollFragment : Fragment() {
                         binding.resultExpression.text = state.expression
                         binding.resultRegular.text = "Regular: ${state.regular}"
                         binding.resultCrit.text = "Crit:    ${state.critTotal}"
+
                         if (state.isBasicSave && state.savingThrow != null) {
                             binding.basicSaveTable.visibility = View.VISIBLE
-                            binding.basicSaveInfo.text = "${state.savingThrow} save:"
-                            binding.basicSaveCritSuccess.text = "Critical Success │ No damage"
-                            binding.basicSaveSuccess.text     = "Success          │ ${state.regular / 2} (÷2)"
-                            binding.basicSaveFailure.text     = "Failure          │ ${state.regular}"
-                            binding.basicSaveCritFail.text    = "Critical Failure │ ${state.critTotal} (×2)"
+                            val dc = state.spellDc
+                            if (dc > 0) {
+                                binding.basicSaveInfo.text = "${state.savingThrow} save (DC $dc):"
+                                binding.basicSaveCritFail.text    = "Roll ≤ ${dc - 10}  │  Crit Fail  │  ${state.critTotal} dmg (×2)"
+                                binding.basicSaveFailure.text     = "Roll ${dc - 9}–${dc - 1}  │  Fail       │  ${state.regular} dmg"
+                                binding.basicSaveSuccess.text     = "Roll ${dc}–${dc + 9}  │  Success    │  ${state.regular / 2} dmg (÷2)"
+                                binding.basicSaveCritSuccess.text = "Roll ≥ ${dc + 10}  │  Crit Succ │  No damage"
+                            } else {
+                                binding.basicSaveInfo.text = "${state.savingThrow} save (enter DC above for bands):"
+                                binding.basicSaveCritFail.text    = "Critical Failure  │  ${state.critTotal} dmg (×2)"
+                                binding.basicSaveFailure.text     = "Failure           │  ${state.regular} dmg"
+                                binding.basicSaveSuccess.text     = "Success           │  ${state.regular / 2} dmg (÷2)"
+                                binding.basicSaveCritSuccess.text = "Critical Success  │  No damage"
+                            }
                         } else {
                             binding.basicSaveTable.visibility = View.GONE
                         }
@@ -140,6 +170,12 @@ class SpellRollFragment : Fragment() {
 
         binding.rollButton.setOnClickListener {
             if (vm.rollMode.value == RollMode.MANUAL) vm.rollManual() else vm.roll(historyVm)
+        }
+
+        binding.btnEnrichSpell.setOnClickListener {
+            val casterId = vm.selectedCaster.value?.id ?: 0L
+            requireParentFragment().findNavController()
+                .navigate(R.id.spellEnrichmentFragment, bundleOf("casterId" to casterId))
         }
     }
 
