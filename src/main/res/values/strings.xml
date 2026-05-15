@@ -136,6 +136,9 @@
     <string name="configure_saves">Configure Saves</string>
     <string name="proficiency">Proficiency</string>
 
+    <!-- Attack roll rune picker -->
+    <string name="extra_rune_damage">Extra Rune Damage</string>
+
     <!-- Weapon builder sheet -->
     <string name="select_weapon">Select Weapon</string>
     <string name="search_weapons_hint">Search weapons…</string>

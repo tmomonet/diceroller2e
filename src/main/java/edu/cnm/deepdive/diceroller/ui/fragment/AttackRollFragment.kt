@@ -13,12 +13,14 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentAttackRollBinding
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
+import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import edu.cnm.deepdive.diceroller.ui.sheet.WeaponBuilderSheet
 import edu.cnm.deepdive.diceroller.ui.viewmodel.AttackRollViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
@@ -59,6 +61,16 @@ class AttackRollFragment : Fragment() {
 
         binding.btnNextStrike.setOnClickListener { vm.incrementStrike() }
         binding.btnResetStrike.setOnClickListener { vm.resetStrikeCount() }
+
+        PropertyRune.entries.filter { it.hasDamage }.forEach { rune ->
+            val chip = Chip(requireContext(), null, com.google.android.material.R.style.Widget_MaterialComponents_Chip_Filter).apply {
+                text = rune.displayName
+                isCheckable = true
+                isChecked = false
+                setOnCheckedChangeListener { _, checked -> vm.toggleExtraRune(rune, checked) }
+            }
+            binding.runeChipGroup.addView(chip)
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

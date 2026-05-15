@@ -14,6 +14,7 @@ import edu.cnm.deepdive.diceroller.domain.enums.RollType
 import edu.cnm.deepdive.diceroller.domain.formula.Pf2eFormulas
 import edu.cnm.deepdive.diceroller.domain.model.RollHistoryEntry
 import edu.cnm.deepdive.diceroller.domain.model.RollMode
+import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -56,6 +57,15 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
     private val _manualBonus = MutableStateFlow(0)
     private val _manualDamageExpr = MutableStateFlow("")
 
+    private val _extraRunes = MutableStateFlow<Set<PropertyRune>>(emptySet())
+    val extraRunes: StateFlow<Set<PropertyRune>> = _extraRunes
+
+    fun toggleExtraRune(rune: PropertyRune, selected: Boolean) {
+        _extraRunes.value = _extraRunes.value.toMutableSet().apply {
+            if (selected) add(rune) else remove(rune)
+        }
+    }
+
     fun selectWeapon(weapon: WeaponEntity) {
         _selectedWeapon.value = patchTraits(weapon)
         _strikeCount.value = 0
@@ -97,7 +107,11 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
                 val mapBonus = mapPenalty(weapon)
                 val attackResult = engine.rollAttack(weapon, attackBuffs, extraBonus = mapBonus)
 
-                val damageExpr = DamageExpressionBuilder.buildWeaponExpression(weapon)
+                val baseExpr = DamageExpressionBuilder.buildWeaponExpression(weapon)
+                val extraRunePart = _extraRunes.value
+                    .filter { it.hasDamage }
+                    .joinToString("+") { "${it.diceExpr}(${it.damageTag})" }
+                val damageExpr = if (extraRunePart.isNotEmpty()) "$baseExpr+$extraRunePart" else baseExpr
                 val damageBuffs = BonusCalculator.forDamage(activeBuffs)
                 val damageResult = engine.rollDamage(damageExpr, weapon.damageType)
                 val buffedDamage = damageResult.regular.total + Pf2eFormulas.buffStack(damageBuffs)
