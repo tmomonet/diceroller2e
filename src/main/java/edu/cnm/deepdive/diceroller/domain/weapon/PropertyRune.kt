@@ -5,7 +5,7 @@ enum class PropertyRune(
     val diceExpr: String,
     val damageTag: String
 ) {
-    // ── Damage-adding runes ──────────────────────────────────────────────────
+    // ── Damage-adding runes (constant extra dice on every hit) ────────────────
     CORROSIVE("Corrosive",       "1d6", "acid"),
     FLAMING("Flaming",           "1d6", "fire"),
     FROST("Frost",               "1d6", "cold"),
@@ -23,26 +23,52 @@ enum class PropertyRune(
     IMPACTFUL("Impactful",       "1d6", "force"),
     VITALIZING("Vitalizing",     "1d6", "vitality"),  // Remaster replacement for Disrupting
 
-    // ── Non-damage runes (no extra dice, included for reference) ─────────────
-    ANIMATED("Animated",         "", ""),
-    BANE("Bane",                 "", ""),
-    CALLED("Called",             "", ""),
-    CRUSHING("Crushing",         "", ""),
-    CUNNING("Cunning",           "", ""),
-    DANCING("Dancing",           "", ""),
-    EXTENDING("Extending",       "", ""),
-    FEARSOME("Fearsome",         "", ""),
-    GHOST_TOUCH("Ghost Touch",   "", ""),
-    GRIEVOUS("Grievous",         "", ""),
-    HAULING("Hauling",           "", ""),
-    KEEN("Keen",                 "", ""),
-    PACIFYING("Pacifying",       "", ""),
-    QUICKSTRIKE("Quickstrike",   "", ""),
-    RETURNING("Returning",       "", ""),
-    SHIFTING("Shifting",         "", ""),
-    SPEED("Speed",               "", ""),
-    SPELL_RESERVOIR("Spell Reservoir", "", ""),
-    VORPAL("Vorpal",             "", "");
+    // ── Non-damage / conditional / utility runes ──────────────────────────────
+    ANCHORING("Anchoring",               "", ""),
+    ANIMATED("Animated",                 "", ""),
+    ASHEN("Ashen",                       "", ""),
+    ASTRAL("Astral",                     "", ""),     // spirit dmg vs ethereal — conditional
+    AUTHORIZED("Authorized",             "", ""),
+    BANE("Bane",                         "", ""),     // conditional 1d6 vs chosen creature type
+    BLOODBANE("Bloodbane",               "", ""),     // clan dagger, dwarf-specific
+    BLOODTHIRSTY("Bloodthirsty",         "", ""),     // persistent bleed on crit — conditional
+    CALLED("Called",                     "", ""),
+    COATING("Coating",                   "", ""),
+    CONDUCTING("Conducting",             "", ""),     // reactive energy damage
+    CRUSHING("Crushing",                 "", ""),     // clumsy + enfeebled on crit
+    CUNNING("Cunning",                   "", ""),
+    DANCING("Dancing",                   "", ""),
+    DEATHDRINKING("Deathdrinking",       "", ""),
+    DEMOLISHING("Demolishing",           "", ""),
+    EARTHBINDING("Earthbinding",         "", ""),
+    ENERGIZING("Energizing",             "", ""),     // reactive energy absorption
+    EXTENDING("Extending",               "", ""),
+    FANGED("Fanged",                     "", ""),
+    FEARSOME("Fearsome",                 "", ""),     // frightened on crit
+    FLICKERING("Flickering",             "", ""),
+    FLURRYING("Flurrying",               "", ""),     // monk weapons only
+    GHOST_TOUCH("Ghost Touch",           "", ""),
+    GIANT_KILLING("Giant-Killing",       "", ""),
+    GRIEVOUS("Grievous",                 "", ""),     // enhances crit specialization
+    HAULING("Hauling",                   "", ""),
+    HOOKED("Hooked",                     "", ""),
+    HOPEFUL("Hopeful",                   "", ""),
+    IMPOSSIBLE("Impossible",             "", ""),
+    KIN_WARDING("Kin-Warding",           "", ""),     // clan dagger only
+    KEEN("Keen",                         "", ""),
+    MERCIFUL("Merciful",                 "", ""),
+    NIGHTMARE("Nightmare",               "", ""),
+    PACIFYING("Pacifying",               "", ""),
+    QUICKSTRIKE("Quickstrike",           "", ""),     // Remaster Speed
+    RETURNING("Returning",               "", ""),
+    ROOTING("Rooting",                   "", ""),
+    SHIFTING("Shifting",                 "", ""),
+    SHOCKWAVE("Shockwave",               "", ""),     // splash = weapon dice count
+    SPEED("Speed",                       "", ""),     // Legacy; Remaster = Quickstrike
+    SPELL_RESERVOIR("Spell Reservoir",   "", ""),
+    SWARMING("Swarming",                 "", ""),
+    UNDERWATER("Underwater",             "", ""),
+    VORPAL("Vorpal",                     "", "");
 
     val hasDamage: Boolean get() = diceExpr.isNotBlank()
 
