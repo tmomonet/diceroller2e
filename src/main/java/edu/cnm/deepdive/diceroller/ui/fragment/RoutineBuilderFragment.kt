@@ -55,11 +55,17 @@ class RoutineBuilderFragment : Fragment() {
             val damageExpr = WeaponBuilderSheet.damageExpressionFromBundle(bundle)
             val isAgile = bundle.getBoolean(WeaponBuilderSheet.KEY_IS_AGILE, false)
             val label = bundle.getString(WeaponBuilderSheet.KEY_NAME, "")
+            val deadlyDie = bundle.getString(WeaponBuilderSheet.KEY_DEADLY_DIE, "")
+            val fatalDie = bundle.getString(WeaponBuilderSheet.KEY_FATAL_DIE, "")
+            val numDice = bundle.getInt(WeaponBuilderSheet.KEY_NUM_DICE, 1)
             val current = vm.steps.value.getOrNull(idx) ?: return@setFragmentResultListener
             vm.updateStep(idx, current.copy(
                 damageExpression = damageExpr,
                 isAgile = isAgile,
-                label = label.ifBlank { current.label }
+                label = label.ifBlank { current.label },
+                deadlyDie = deadlyDie ?: "",
+                fatalDie = fatalDie ?: "",
+                numDice = numDice
             ))
             weaponPickerTargetIndex = -1
         }

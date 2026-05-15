@@ -29,5 +29,8 @@ data class RoutineStepEntity(
     val critDamageExpression: String,
     val stepTemplate: String = "ATTACK_DAMAGE",
     val targetAc: Int? = null,
-    val saveDc: Int? = null
+    val saveDc: Int? = null,
+    val deadlyDie: String = "",
+    val fatalDie: String = "",
+    val numDice: Int = 1
 )

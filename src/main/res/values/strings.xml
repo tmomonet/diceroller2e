@@ -139,6 +139,7 @@
     <!-- Weapon builder sheet -->
     <string name="select_weapon">Select Weapon</string>
     <string name="search_weapons_hint">Search weapons…</string>
+    <string name="search_runes_hint">Search runes…</string>
     <string name="striking_rune">Striking Rune</string>
     <string name="property_runes">Property Runes</string>
     <string name="flat_damage_bonus">Flat Damage Bonus</string>

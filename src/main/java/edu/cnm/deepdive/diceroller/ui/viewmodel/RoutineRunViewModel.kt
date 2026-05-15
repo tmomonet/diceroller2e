@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.random.Random
 import javax.inject.Inject
 
 data class StepResult(
@@ -98,8 +99,9 @@ class RoutineRunViewModel @Inject constructor(
             ?.joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
             ?: "No expression"
 
+        val crit = computeRoutineCritDamage(step, base)
         val actual = when (band) {
-            AcBand.CRIT_SUCCESS -> base * 2
+            AcBand.CRIT_SUCCESS -> crit
             AcBand.SUCCESS      -> base
             AcBand.FAILURE,
             AcBand.CRIT_FAILURE -> 0
@@ -115,7 +117,7 @@ class RoutineRunViewModel @Inject constructor(
             determinedBand = band,
             baseDamage = base,
             regularDamage = actual,
-            critDamage = base * 2,
+            critDamage = crit,
             halfDamage = base / 2,
             damageBreakdown = breakdown,
             isNat20 = isNat20,
@@ -155,6 +157,38 @@ class RoutineRunViewModel @Inject constructor(
             damageBreakdown = breakdown
         )
     }
+
+    private fun computeRoutineCritDamage(step: RoutineStepEntity, regularDamage: Int): Int {
+        val fatalStr  = step.fatalDie
+        val deadlyStr = step.deadlyDie
+        return when {
+            fatalStr.isNotBlank() -> {
+                val faces = parseDieFaces(fatalStr)
+                // Re-roll all weapon dice with the fatal die size, double, then add 1 extra (not doubled).
+                // Note: damageBonus is embedded in damageExpression and already reflected in regularDamage;
+                // we approximate here by rolling fresh fatal dice without the bonus to avoid double-counting.
+                val fatalBase = (1..step.numDice).sumOf { rollDie(faces) }
+                fatalBase * 2 + rollDie(faces)
+            }
+            deadlyStr.isNotBlank() -> {
+                val faces = parseDieFaces(deadlyStr)
+                val count = deadlyDiceCount(step.numDice)
+                regularDamage * 2 + (1..count).sumOf { rollDie(faces) }
+            }
+            else -> regularDamage * 2
+        }
+    }
+
+    private fun deadlyDiceCount(numDice: Int): Int = when {
+        numDice >= 4 -> 3
+        numDice == 3 -> 2
+        else         -> 1
+    }
+
+    private fun parseDieFaces(s: String) =
+        s.removePrefix("d").removePrefix("D").toIntOrNull() ?: 6
+
+    private fun rollDie(faces: Int) = Random.nextInt(1, faces + 1)
 
     // PF2e §2: nat 20 upgrades one degree, nat 1 downgrades one degree.
     private fun AcBand.upgraded(): AcBand = when (this) {

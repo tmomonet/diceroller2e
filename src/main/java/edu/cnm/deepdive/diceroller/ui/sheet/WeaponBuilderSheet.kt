@@ -79,6 +79,7 @@ class WeaponBuilderSheet : BottomSheetDialogFragment() {
     private var selectedWeapon: PF2eWeapon? = null
     private var selectedStriking = StrikingRune.NONE
     private val selectedRunes = mutableSetOf<PropertyRune>()
+    private val runeChips = mutableMapOf<PropertyRune, Chip>()
 
     private lateinit var catalogAdapter: CatalogAdapter
     private var allWeapons = PF2E_BASE_WEAPONS
@@ -126,7 +127,17 @@ class WeaponBuilderSheet : BottomSheetDialogFragment() {
                     if (checked) selectedRunes.add(rune) else selectedRunes.remove(rune)
                 }
             }
+            runeChips[rune] = chip
             binding.propertyRuneGroup.addView(chip)
+        }
+
+        // Rune search filter
+        binding.runeSearchInput.doAfterTextChanged { text ->
+            val q = text?.toString()?.trim()?.lowercase() ?: ""
+            runeChips.forEach { (rune, chip) ->
+                chip.visibility = if (q.isEmpty() || rune.displayName.lowercase().contains(q))
+                    android.view.View.VISIBLE else android.view.View.GONE
+            }
         }
 
         binding.btnUseWeapon.setOnClickListener { confirmAndDismiss() }
@@ -138,9 +149,7 @@ class WeaponBuilderSheet : BottomSheetDialogFragment() {
         selectedRunes.clear()
 
         // Reset chips
-        for (i in 0 until binding.propertyRuneGroup.childCount) {
-            (binding.propertyRuneGroup.getChildAt(i) as? Chip)?.isChecked = false
-        }
+        runeChips.values.forEach { it.isChecked = false }
         binding.strikingDropdown.setText(StrikingRune.NONE.displayName, false)
         binding.attackBonusInput.text?.clear()
         binding.damageBonusInput.text?.clear()

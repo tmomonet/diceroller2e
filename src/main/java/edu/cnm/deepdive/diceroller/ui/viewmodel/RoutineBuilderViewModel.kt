@@ -23,7 +23,10 @@ data class StepDraft(
     val critDamageExpression: String = "",
     val targetAc: Int? = null,
     val saveDc: Int? = null,
-    val isAgile: Boolean = false
+    val isAgile: Boolean = false,
+    val deadlyDie: String = "",
+    val fatalDie: String = "",
+    val numDice: Int = 1
 )
 
 @HiltViewModel
@@ -64,7 +67,10 @@ class RoutineBuilderViewModel @Inject constructor(
                     critDamageExpression = s.critDamageExpression,
                     targetAc = s.targetAc,
                     saveDc = s.saveDc,
-                    isAgile = s.agile
+                    isAgile = s.agile,
+                    deadlyDie = s.deadlyDie,
+                    fatalDie = s.fatalDie,
+                    numDice = s.numDice
                 )
             }
             val routine = routineRepo.getAll().first().find { it.id == routineId }
@@ -119,7 +125,10 @@ class RoutineBuilderViewModel @Inject constructor(
                     critDamageExpression = draft.critDamageExpression,
                     stepTemplate = draft.stepTemplate.name,
                     targetAc = draft.targetAc,
-                    saveDc = draft.saveDc
+                    saveDc = draft.saveDc,
+                    deadlyDie = draft.deadlyDie,
+                    fatalDie = draft.fatalDie,
+                    numDice = draft.numDice
                 )
             }
             routineRepo.insertSteps(steps)
