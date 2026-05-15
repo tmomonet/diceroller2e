@@ -6,7 +6,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -16,10 +15,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.chip.Chip
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
-import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentAttackRollBinding
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
-import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import edu.cnm.deepdive.diceroller.ui.sheet.WeaponBuilderSheet
 import edu.cnm.deepdive.diceroller.ui.viewmodel.AttackRollViewModel
@@ -47,18 +44,6 @@ class AttackRollFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.modeToggle.setOnCheckedChangeListener { _, checkedId ->
-            val mode = if (checkedId == R.id.modeManual) RollMode.MANUAL else RollMode.CHARACTER
-            vm.setRollMode(mode)
-        }
-
-        binding.manualBonusInput.doAfterTextChanged { text ->
-            vm.setManualBonus(text?.toString()?.toIntOrNull() ?: 0)
-        }
-        binding.manualDamageInput.doAfterTextChanged { text ->
-            vm.setManualDamageExpr(text?.toString() ?: "")
-        }
-
         binding.btnNextStrike.setOnClickListener { vm.incrementStrike() }
         binding.btnResetStrike.setOnClickListener { vm.resetStrikeCount() }
 
@@ -82,7 +67,7 @@ class AttackRollFragment : Fragment() {
                 launch {
                     characterVm.weapons.collect { weapons ->
                         if (weapons.isEmpty()) {
-                            binding.rollButton.isEnabled = vm.rollMode.value == RollMode.MANUAL
+                            binding.rollButton.isEnabled = false
                         } else {
                             binding.rollButton.isEnabled = true
                             val names = weapons.map { it.displayName }
@@ -99,16 +84,6 @@ class AttackRollFragment : Fragment() {
                             if (vm.selectedWeapon.value == null || vm.selectedWeapon.value !in weapons) {
                                 vm.selectWeapon(weapons[0])
                             }
-                        }
-                    }
-                }
-                launch {
-                    vm.rollMode.collect { mode ->
-                        val isManual = mode == RollMode.MANUAL
-                        binding.characterPanel.visibility = if (isManual) View.GONE else View.VISIBLE
-                        binding.manualPanel.visibility = if (isManual) View.VISIBLE else View.GONE
-                        if (!isManual && characterVm.weapons.value.isEmpty()) {
-                            binding.rollButton.isEnabled = false
                         }
                     }
                 }
@@ -161,11 +136,7 @@ class AttackRollFragment : Fragment() {
         }
 
         binding.rollButton.setOnClickListener {
-            if (vm.rollMode.value == RollMode.MANUAL) {
-                vm.rollManual()
-            } else {
-                vm.roll(buffVm.buffs.value.filter { it.active }, historyVm)
-            }
+            vm.roll(buffVm.buffs.value.filter { it.active }, historyVm)
         }
 
         childFragmentManager.setFragmentResultListener(WeaponBuilderSheet.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->

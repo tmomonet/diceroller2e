@@ -10,31 +10,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Mode toggle -->
-        <RadioGroup
-            android:id="@+id/modeToggle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginBottom="12dp">
-
-            <RadioButton
-                android:id="@+id/modeCharacter"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/mode_character"
-                android:checked="true" />
-
-            <RadioButton
-                android:id="@+id/modeManual"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:text="@string/mode_manual" />
-        </RadioGroup>
-
-        <!-- Save type picker — shared across both modes (label only) -->
+        <!-- Save type picker -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,21 +44,6 @@
                 android:text="@string/will"
                 android:layout_marginStart="4dp" />
         </LinearLayout>
-
-        <!-- Manual modifier input — visible only in Manual mode -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/manualPanel"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/total_modifier"
-            android:visibility="gone"
-            android:layout_marginBottom="8dp">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/manualModifierInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned" />
-        </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnConfigureSaves"

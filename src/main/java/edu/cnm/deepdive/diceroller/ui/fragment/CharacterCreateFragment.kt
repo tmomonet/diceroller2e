@@ -25,6 +25,16 @@ class CharacterCreateFragment : Fragment() {
 
     private val rankLabels = ProficiencyRank.entries.map { it.label }
     private var fortRank = ProficiencyRank.TRAINED
+
+    companion object {
+        val PF2E_CLASSES = listOf(
+            "Alchemist", "Animist", "Barbarian", "Bard", "Champion", "Cleric",
+            "Commander", "Druid", "Exemplar", "Fighter", "Gunslinger", "Inventor",
+            "Investigator", "Kineticist", "Magus", "Monk", "Oracle", "Psychic",
+            "Ranger", "Rogue", "Sorcerer", "Summoner", "Swashbuckler",
+            "Thaumaturge", "Witch", "Wizard"
+        )
+    }
     private var reflexRank = ProficiencyRank.TRAINED
     private var willRank = ProficiencyRank.TRAINED
 
@@ -35,6 +45,10 @@ class CharacterCreateFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        binding.inputClass.setAdapter(
+            ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, PF2E_CLASSES)
+        )
 
         val rankAdapter = { ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, rankLabels)
             .also { it.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item) } }

@@ -8,7 +8,6 @@ import android.text.InputType
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -19,7 +18,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentSaveRollBinding
-import edu.cnm.deepdive.diceroller.domain.model.RollMode
 import org.json.JSONObject
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
@@ -51,27 +49,10 @@ class SaveRollFragment : Fragment() {
         binding.btnReflex.setOnClickListener    { vm.selectSave(SaveType.REFLEX) }
         binding.btnWill.setOnClickListener      { vm.selectSave(SaveType.WILL) }
 
-        // Mode toggle
-        binding.modeToggle.setOnCheckedChangeListener { _, checkedId ->
-            val mode = if (checkedId == R.id.modeManual) RollMode.MANUAL else RollMode.CHARACTER
-            vm.setRollMode(mode)
-        }
-
-        // Manual modifier input
-        binding.manualModifierInput.doAfterTextChanged { text ->
-            vm.setManualModifier(text?.toString()?.toIntOrNull() ?: 0)
-        }
-
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
                     characterVm.character.collect { c -> if (c != null) buffVm.setCharacterId(c.id) }
-                }
-                launch {
-                    vm.rollMode.collect { mode ->
-                        binding.manualPanel.visibility =
-                            if (mode == RollMode.MANUAL) View.VISIBLE else View.GONE
-                    }
                 }
                 launch {
                     vm.selectedSave.collect { save ->
@@ -93,11 +74,7 @@ class SaveRollFragment : Fragment() {
         }
 
         binding.rollButton.setOnClickListener {
-            if (vm.rollMode.value == RollMode.MANUAL) {
-                vm.rollManual(historyVm)
-            } else {
-                vm.roll(characterVm.character.value, buffVm.buffs.value.filter { it.active }, historyVm)
-            }
+            vm.roll(characterVm.character.value, buffVm.buffs.value.filter { it.active }, historyVm)
         }
 
         binding.btnConfigureSaves.setOnClickListener { showConfigureSavesDialog() }
