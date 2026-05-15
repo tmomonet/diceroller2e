@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
+    android:layout_height="match_parent"
     android:orientation="vertical">
 
     <!-- Drag handle -->
@@ -23,133 +23,147 @@
         android:layout_marginStart="16dp"
         android:layout_marginBottom="8dp" />
 
-    <!-- Search -->
-    <com.google.android.material.textfield.TextInputLayout
+    <!-- Scrollable content fills available space above pinned button -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginBottom="4dp">
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/searchInput"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="@string/search_weapons_hint"
-            android:inputType="text"
-            android:imeOptions="actionSearch" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:orientation="vertical">
 
-    <!-- Weapon list — fixed height, independently scrollable -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/weaponList"
-        android:layout_width="match_parent"
-        android:layout_height="260dp"
-        android:nestedScrollingEnabled="true" />
-
-    <!-- Config section (hidden until a weapon is selected) -->
-    <LinearLayout
-        android:id="@+id/configSection"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/divider"
-            android:layout_marginVertical="8dp" />
-
-        <!-- Selected weapon summary -->
-        <TextView
-            android:id="@+id/selectedWeaponLabel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textAppearance="?attr/textAppearanceBody1"
-            android:textStyle="bold"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp" />
-
-        <!-- Striking rune -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp"
-            android:hint="@string/striking_rune"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
-            <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                android:id="@+id/strikingDropdown"
+            <!-- Search -->
+            <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="none" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginBottom="4dp">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/searchInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/search_weapons_hint"
+                    android:inputType="text"
+                    android:imeOptions="actionSearch" />
+            </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Property runes -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/property_runes"
-            android:textAppearance="?attr/textAppearanceBody2"
-            android:layout_marginStart="16dp"
-            android:layout_marginBottom="4dp" />
+            <!-- Weapon list — fixed height, nested scrolling disabled (parent scrolls) -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/weaponList"
+                android:layout_width="match_parent"
+                android:layout_height="260dp"
+                android:nestedScrollingEnabled="false" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/runeSearchLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="4dp">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/runeSearchInput"
+            <!-- Config section (hidden until a weapon is selected) -->
+            <LinearLayout
+                android:id="@+id/configSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="@string/search_runes_hint"
-                android:inputType="text" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:orientation="vertical"
+                android:visibility="gone">
 
-        <HorizontalScrollView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp">
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/propertyRuneGroup"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:singleLine="true"
-                app:singleSelection="false" />
-        </HorizontalScrollView>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:background="@color/divider"
+                    android:layout_marginVertical="8dp" />
 
-        <!-- Damage bonus -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp"
-            android:hint="@string/flat_damage_bonus">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/damageBonusInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned" />
-        </com.google.android.material.textfield.TextInputLayout>
+                <!-- Selected weapon summary -->
+                <TextView
+                    android:id="@+id/selectedWeaponLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="?attr/textAppearanceBody1"
+                    android:textStyle="bold"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="8dp" />
 
-        <!-- Attack bonus -->
-        <com.google.android.material.textfield.TextInputLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="16dp"
-            android:layout_marginBottom="8dp"
-            android:hint="@string/total_attack_bonus">
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/attackBonusInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:inputType="numberSigned" />
-        </com.google.android.material.textfield.TextInputLayout>
+                <!-- Striking rune -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:hint="@string/striking_rune"
+                    style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/strikingDropdown"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-    </LinearLayout>
+                <!-- Property runes -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/property_runes"
+                    android:textAppearance="?attr/textAppearanceBody2"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginBottom="4dp" />
 
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/runeSearchLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="4dp">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/runeSearchInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:hint="@string/search_runes_hint"
+                        android:inputType="text" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="8dp">
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/propertyRuneGroup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:singleLine="true"
+                        app:singleSelection="false" />
+                </HorizontalScrollView>
+
+                <!-- Damage bonus -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:hint="@string/flat_damage_bonus">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/damageBonusInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberSigned" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!-- Attack bonus -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginBottom="8dp"
+                    android:hint="@string/total_attack_bonus">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/attackBonusInput"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="numberSigned" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Confirm button — always pinned at the bottom -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnUseWeapon"
         android:layout_width="match_parent"

@@ -32,5 +32,6 @@ data class RoutineStepEntity(
     val saveDc: Int? = null,
     val deadlyDie: String = "",
     val fatalDie: String = "",
-    val numDice: Int = 1
+    val numDice: Int = 1,
+    val runeJson: String = "[]"
 )

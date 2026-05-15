@@ -7,10 +7,12 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.RoutineEntity
 import edu.cnm.deepdive.diceroller.domain.db.entity.RoutineStepEntity
 import edu.cnm.deepdive.diceroller.domain.enums.StepTemplate
 import edu.cnm.deepdive.diceroller.domain.repository.RoutineRepository
+import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.json.JSONArray
 import javax.inject.Inject
 
 data class StepDraft(
@@ -26,7 +28,9 @@ data class StepDraft(
     val isAgile: Boolean = false,
     val deadlyDie: String = "",
     val fatalDie: String = "",
-    val numDice: Int = 1
+    val numDice: Int = 1,
+    val attackBonusOverride: Int? = null,
+    val selectedRunes: Set<PropertyRune> = emptySet()
 )
 
 @HiltViewModel
@@ -70,7 +74,9 @@ class RoutineBuilderViewModel @Inject constructor(
                     isAgile = s.agile,
                     deadlyDie = s.deadlyDie,
                     fatalDie = s.fatalDie,
-                    numDice = s.numDice
+                    numDice = s.numDice,
+                    attackBonusOverride = s.attackBonusOverride,
+                    selectedRunes = parseRuneJson(s.runeJson)
                 )
             }
             val routine = routineRepo.getAll().first().find { it.id == routineId }
@@ -120,6 +126,7 @@ class RoutineBuilderViewModel @Inject constructor(
                     hasAttackRoll = draft.stepTemplate != StepTemplate.BASIC_SAVE,
                     mapPenalty = draft.mapPenalty,
                     agile = draft.isAgile,
+                    attackBonusOverride = draft.attackBonusOverride,
                     weaponId = draft.weaponId,
                     damageExpression = draft.damageExpression,
                     critDamageExpression = draft.critDamageExpression,
@@ -128,7 +135,8 @@ class RoutineBuilderViewModel @Inject constructor(
                     saveDc = draft.saveDc,
                     deadlyDie = draft.deadlyDie,
                     fatalDie = draft.fatalDie,
-                    numDice = draft.numDice
+                    numDice = draft.numDice,
+                    runeJson = serializeRunes(draft.selectedRunes)
                 )
             }
             routineRepo.insertSteps(steps)
@@ -140,4 +148,18 @@ class RoutineBuilderViewModel @Inject constructor(
 
     private fun parseTemplate(raw: String) =
         try { StepTemplate.valueOf(raw) } catch (e: Exception) { StepTemplate.ATTACK_DAMAGE }
+
+    private fun parseRuneJson(json: String): Set<PropertyRune> {
+        if (json.isBlank() || json == "[]") return emptySet()
+        return try {
+            val arr = JSONArray(json)
+            (0 until arr.length()).mapNotNull { idx ->
+                try { PropertyRune.valueOf(arr.getString(idx)) } catch (e: Exception) { null }
+            }.toSet()
+        } catch (e: Exception) { emptySet() }
+    }
+
+    private fun serializeRunes(runes: Set<PropertyRune>): String =
+        runes.filter { it.hasDamage }
+            .joinToString(",", "[", "]") { "\"${it.name}\"" }
 }

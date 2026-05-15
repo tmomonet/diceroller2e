@@ -160,4 +160,15 @@
     <string name="deadly_die_label">Deadly Die</string>
     <string name="fatal_die_label">Fatal Die</string>
     <string name="edit">Edit</string>
+    <string name="manage_weapons">Manage Weapons</string>
+    <string name="edit_weapon">Edit Weapon</string>
+    <string name="delete_weapon">Delete Weapon</string>
+    <string name="delete_weapon_confirm">Delete \"%s\"? This cannot be undone.</string>
+    <string name="weapon_display_name">Display name</string>
+
+    <!-- Routine step builder -->
+    <string name="atk_bonus_override_hint">ATK bonus override (blank = character)</string>
+    <string name="add_rune">+ Rune</string>
+    <string name="pick_character_weapon">Pick Character Weapon</string>
+    <string name="browse_catalog">Browse Catalog</string>
 </resources>

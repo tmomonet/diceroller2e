@@ -33,7 +33,7 @@ import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
         RoutineStepEntity::class,
         BuffEntity::class
     ],
-    version = 5,
+    version = 6,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -74,6 +74,12 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE routine_step ADD COLUMN deadlyDie TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE routine_step ADD COLUMN fatalDie TEXT NOT NULL DEFAULT ''")
                 db.execSQL("ALTER TABLE routine_step ADD COLUMN numDice INTEGER NOT NULL DEFAULT 1")
+            }
+        }
+
+        val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE routine_step ADD COLUMN runeJson TEXT NOT NULL DEFAULT '[]'")
             }
         }
     }

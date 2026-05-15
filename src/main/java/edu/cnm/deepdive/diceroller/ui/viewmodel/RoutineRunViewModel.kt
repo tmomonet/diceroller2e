@@ -9,6 +9,8 @@ import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.engine.RollEngine
 import edu.cnm.deepdive.diceroller.domain.enums.StepTemplate
 import edu.cnm.deepdive.diceroller.domain.repository.RoutineRepository
+import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
+import org.json.JSONArray
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -80,7 +82,8 @@ class RoutineRunViewModel @Inject constructor(
     }
 
     private fun rollAttackDamage(step: RoutineStepEntity, template: StepTemplate): StepResult {
-        val attackResult = engine.rollManualCheck(step.mapPenalty)
+        val attackBonus = step.attackBonusOverride ?: 0
+        val attackResult = engine.rollManualCheck(step.mapPenalty + attackBonus)
         val dieface = attackResult.dieface ?: 0
         val isNat20 = AcBandClassifier.isNat20(dieface)
         val isNat1  = AcBandClassifier.isNat1(dieface)
@@ -93,7 +96,8 @@ class RoutineRunViewModel @Inject constructor(
             b
         }
 
-        val damageResult = if (step.damageExpression.isNotBlank()) engine.rollDamage(step.damageExpression) else null
+        val fullExpr = buildFullExpression(step.damageExpression, step.runeJson)
+        val damageResult = if (fullExpr.isNotBlank()) engine.rollDamage(fullExpr) else null
         val base = damageResult?.regular?.total ?: 0
         val breakdown = damageResult?.regular?.terms
             ?.joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
@@ -138,11 +142,12 @@ class RoutineRunViewModel @Inject constructor(
     }
 
     private fun rollBasicSave(step: RoutineStepEntity, template: StepTemplate): StepResult {
-        if (step.damageExpression.isBlank()) return StepResult(
+        val fullExpr = buildFullExpression(step.damageExpression, step.runeJson)
+        if (fullExpr.isBlank()) return StepResult(
             label = step.label, template = template, saveDc = step.saveDc,
             damageBreakdown = "No expression"
         )
-        val damageResult = engine.rollDamage(step.damageExpression)
+        val damageResult = engine.rollDamage(fullExpr)
         val base = damageResult.regular.total
         val breakdown = damageResult.regular.terms
             .joinToString(" + ") { "${it.expression}=[${it.rolls.joinToString(",")}]" }
@@ -189,6 +194,20 @@ class RoutineRunViewModel @Inject constructor(
         s.removePrefix("d").removePrefix("D").toIntOrNull() ?: 6
 
     private fun rollDie(faces: Int) = Random.nextInt(1, faces + 1)
+
+    private fun buildFullExpression(base: String, runeJson: String): String {
+        if (runeJson.isBlank() || runeJson == "[]") return base
+        val extra = try {
+            val arr = JSONArray(runeJson)
+            (0 until arr.length()).mapNotNull { idx ->
+                try {
+                    val rune = PropertyRune.valueOf(arr.getString(idx))
+                    if (rune.hasDamage) "${rune.diceExpr}(${rune.damageTag})" else null
+                } catch (e: Exception) { null }
+            }.joinToString("+")
+        } catch (e: Exception) { "" }
+        return if (extra.isEmpty()) base else if (base.isBlank()) extra else "$base+$extra"
+    }
 
     // PF2e §2: nat 20 upgrades one degree, nat 1 downgrades one degree.
     private fun AcBand.upgraded(): AcBand = when (this) {

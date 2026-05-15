@@ -13,9 +13,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.google.android.material.chip.Chip
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import edu.cnm.deepdive.diceroller.R
+import edu.cnm.deepdive.diceroller.databinding.DialogEditWeaponBinding
 import edu.cnm.deepdive.diceroller.databinding.FragmentAttackRollBinding
+import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import edu.cnm.deepdive.diceroller.ui.sheet.WeaponBuilderSheet
@@ -66,23 +70,38 @@ class AttackRollFragment : Fragment() {
                 }
                 launch {
                     characterVm.weapons.collect { weapons ->
+                        binding.btnManageWeapons.isEnabled = weapons.isNotEmpty()
                         if (weapons.isEmpty()) {
                             binding.rollButton.isEnabled = false
                         } else {
                             binding.rollButton.isEnabled = true
                             val names = weapons.map { it.displayName }
-                            val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, names)
-                            adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-                            binding.weaponSpinner.adapter = adapter
-                            binding.weaponSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-                                override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
-                                    if (pos < weapons.size) vm.selectWeapon(weapons[pos])
-                                }
-                                override fun onNothingSelected(parent: AdapterView<*>) {}
-                            }
-                            // Only auto-select on first load; preserve selection on tab-switch re-emissions
-                            if (vm.selectedWeapon.value == null || vm.selectedWeapon.value !in weapons) {
+                            val spinnerAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_spinner_item, names)
+                            spinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+                            // Determine selection before touching the spinner
+                            val currentWeapon = vm.selectedWeapon.value
+                            val targetPos = if (currentWeapon != null && currentWeapon in weapons) {
+                                weapons.indexOf(currentWeapon)
+                            } else {
                                 vm.selectWeapon(weapons[0])
+                                0
+                            }
+
+                            // Null listener first so the spurious onItemSelected(0) that Spinner
+                            // fires on setAdapter doesn't reset the selection.
+                            binding.weaponSpinner.onItemSelectedListener = null
+                            binding.weaponSpinner.adapter = spinnerAdapter
+                            binding.weaponSpinner.setSelection(targetPos, false)
+                            // Re-attach after the layout passes triggered above have settled.
+                            binding.weaponSpinner.post {
+                                if (view == null) return@post
+                                binding.weaponSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+                                    override fun onItemSelected(parent: AdapterView<*>, v: View?, pos: Int, id: Long) {
+                                        if (pos < weapons.size) vm.selectWeapon(weapons[pos])
+                                    }
+                                    override fun onNothingSelected(parent: AdapterView<*>) {}
+                                }
                             }
                         }
                     }
@@ -119,10 +138,26 @@ class AttackRollFragment : Fragment() {
                         }
 
                         val r = state.rollTotal
-                        binding.critRow.text    = "AC ≤ ${AcBandClassifier.critSuccessMaxAc(r)}   │  CRIT  │  ${state.critDamage} dmg"
-                        binding.hitRow.text     = "AC ${r - 9}–${r}   │  HIT   │  ${state.regularDamage} dmg  [${state.damageBreakdown}]"
-                        binding.missRow.text    = "AC ${r + 1}–${r + 10}   │  MISS  │  —"
-                        binding.critMissRow.text = "AC ≥ ${AcBandClassifier.critFailureMinAc(r)}   │  C.MISS │  —"
+                        when {
+                            state.isNat20 -> {
+                                binding.critRow.text     = "AC ≤ $r   │  CRIT  │  ${state.critDamage} dmg"
+                                binding.hitRow.text      = "AC ${r+1}–${r+10}   │  HIT   │  ${state.regularDamage} dmg  [${state.damageBreakdown}]"
+                                binding.missRow.text     = "AC ≥ ${r+11}   │  MISS  │  —"
+                                binding.critMissRow.text = "—   │  C.MISS │  impossible on nat 20"
+                            }
+                            state.isNat1 -> {
+                                binding.critRow.text     = "—   │  CRIT  │  impossible on nat 1"
+                                binding.hitRow.text      = "AC ≤ ${r-10}   │  HIT   │  ${state.regularDamage} dmg  [${state.damageBreakdown}]"
+                                binding.missRow.text     = "AC ${r-9}–$r   │  MISS  │  —"
+                                binding.critMissRow.text = "AC ≥ ${r+1}   │  C.MISS │  —"
+                            }
+                            else -> {
+                                binding.critRow.text     = "AC ≤ ${AcBandClassifier.critSuccessMaxAc(r)}   │  CRIT  │  ${state.critDamage} dmg"
+                                binding.hitRow.text      = "AC ${r-9}–$r   │  HIT   │  ${state.regularDamage} dmg  [${state.damageBreakdown}]"
+                                binding.missRow.text     = "AC ${r+1}–${r+10}   │  MISS  │  —"
+                                binding.critMissRow.text = "AC ≥ ${AcBandClassifier.critFailureMinAc(r)}   │  C.MISS │  —"
+                            }
+                        }
 
                         if (state.critBreakdown.isNotBlank()) {
                             binding.critBreakdown.text = state.critBreakdown
@@ -148,7 +183,66 @@ class AttackRollFragment : Fragment() {
             characterVm.addWeapon(WeaponBuilderSheet.weaponEntityFromBundle(bundle, characterId))
         }
 
+        binding.btnAddWeapon.setOnClickListener { WeaponBuilderSheet.show(childFragmentManager) }
+        binding.btnManageWeapons.setOnClickListener {
+            showManageWeaponsDialog(characterVm.weapons.value)
+        }
         binding.fabAddWeapon.setOnClickListener { WeaponBuilderSheet.show(childFragmentManager) }
+    }
+
+    private fun showManageWeaponsDialog(weapons: List<WeaponEntity>) {
+        if (weapons.isEmpty()) return
+        val names = weapons.map { it.displayName }.toTypedArray()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.manage_weapons)
+            .setItems(names) { _, which -> showWeaponActionsDialog(weapons[which]) }
+            .setNeutralButton(R.string.add_weapon) { _, _ -> WeaponBuilderSheet.show(childFragmentManager) }
+            .show()
+    }
+
+    private fun showWeaponActionsDialog(weapon: WeaponEntity) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(weapon.displayName)
+            .setItems(arrayOf(getString(R.string.edit), getString(R.string.delete_weapon))) { _, which ->
+                when (which) {
+                    0 -> showEditWeaponDialog(weapon)
+                    1 -> confirmDeleteWeapon(weapon)
+                }
+            }
+            .show()
+    }
+
+    private fun showEditWeaponDialog(weapon: WeaponEntity) {
+        val dialogBinding = DialogEditWeaponBinding.inflate(layoutInflater)
+        dialogBinding.editWeaponName.setText(weapon.displayName)
+        dialogBinding.editAttackBonus.setText(weapon.totalAttackBonus.toString())
+        dialogBinding.editDamageBonus.setText(weapon.damageBonus.toString())
+
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.edit_weapon)
+            .setView(dialogBinding.root)
+            .setPositiveButton(R.string.save) { _, _ ->
+                val name = dialogBinding.editWeaponName.text?.toString()?.trim()
+                    ?.takeIf { it.isNotEmpty() } ?: weapon.displayName
+                val atk = dialogBinding.editAttackBonus.text?.toString()?.toIntOrNull()
+                    ?: weapon.totalAttackBonus
+                val dmg = dialogBinding.editDamageBonus.text?.toString()?.toIntOrNull()
+                    ?: weapon.damageBonus
+                characterVm.updateWeapon(
+                    weapon.copy(name = name.lowercase(), displayName = name, totalAttackBonus = atk, damageBonus = dmg)
+                )
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
+    private fun confirmDeleteWeapon(weapon: WeaponEntity) {
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.delete_weapon)
+            .setMessage(getString(R.string.delete_weapon_confirm, weapon.displayName))
+            .setPositiveButton(R.string.delete) { _, _ -> characterVm.deleteWeapon(weapon) }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

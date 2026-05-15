@@ -13,9 +13,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.databinding.FragmentRoutineBuilderBinding
+import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
+import edu.cnm.deepdive.diceroller.domain.engine.DamageExpressionBuilder
+import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import edu.cnm.deepdive.diceroller.ui.adapter.RoutineStepBuilderAdapter
 import edu.cnm.deepdive.diceroller.ui.sheet.WeaponBuilderSheet
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
@@ -45,10 +49,17 @@ class RoutineBuilderFragment : Fragment() {
             onRemove = { index -> vm.removeStep(index) },
             onBrowseWeapon = { index ->
                 weaponPickerTargetIndex = index
-                WeaponBuilderSheet.show(childFragmentManager)
-            }
+                val weapons = characterVm.weapons.value
+                if (weapons.isEmpty()) {
+                    WeaponBuilderSheet.show(childFragmentManager)
+                } else {
+                    showCharacterWeaponPicker(weapons)
+                }
+            },
+            onAddRune = { index -> showRunePicker(index) }
         )
 
+        // Result from catalog picker (WeaponBuilderSheet)
         childFragmentManager.setFragmentResultListener(WeaponBuilderSheet.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
             val idx = weaponPickerTargetIndex
             if (idx < 0) return@setFragmentResultListener
@@ -58,6 +69,7 @@ class RoutineBuilderFragment : Fragment() {
             val deadlyDie = bundle.getString(WeaponBuilderSheet.KEY_DEADLY_DIE, "")
             val fatalDie = bundle.getString(WeaponBuilderSheet.KEY_FATAL_DIE, "")
             val numDice = bundle.getInt(WeaponBuilderSheet.KEY_NUM_DICE, 1)
+            val atkBonus = bundle.getInt(WeaponBuilderSheet.KEY_ATTACK_BONUS, 0).let { if (it == 0) null else it }
             val current = vm.steps.value.getOrNull(idx) ?: return@setFragmentResultListener
             vm.updateStep(idx, current.copy(
                 damageExpression = damageExpr,
@@ -65,10 +77,12 @@ class RoutineBuilderFragment : Fragment() {
                 label = label.ifBlank { current.label },
                 deadlyDie = deadlyDie ?: "",
                 fatalDie = fatalDie ?: "",
-                numDice = numDice
+                numDice = numDice,
+                attackBonusOverride = atkBonus
             ))
             weaponPickerTargetIndex = -1
         }
+
         binding.stepsRecycler.layoutManager = LinearLayoutManager(requireContext())
         binding.stepsRecycler.adapter = adapter
 
@@ -115,6 +129,54 @@ class RoutineBuilderFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun showCharacterWeaponPicker(weapons: List<WeaponEntity>) {
+        val names = weapons.map { it.displayName }.toTypedArray()
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Pick Character Weapon")
+            .setItems(names) { _, which ->
+                val idx = weaponPickerTargetIndex
+                weaponPickerTargetIndex = -1
+                if (idx < 0) return@setItems
+                val current = vm.steps.value.getOrNull(idx) ?: return@setItems
+                val weapon = weapons[which]
+                vm.updateStep(idx, current.copy(
+                    label = weapon.displayName.ifBlank { current.label },
+                    damageExpression = DamageExpressionBuilder.buildWeaponExpression(weapon),
+                    isAgile = weapon.isAgile,
+                    deadlyDie = weapon.deadlyDie,
+                    fatalDie = weapon.fatalDie,
+                    numDice = weapon.numDice,
+                    attackBonusOverride = weapon.totalAttackBonus.takeIf { it != 0 },
+                    weaponId = weapon.id
+                ))
+            }
+            .setNeutralButton("Browse Catalog") { _, _ ->
+                WeaponBuilderSheet.show(childFragmentManager)
+            }
+            .setNegativeButton("Cancel") { _, _ ->
+                weaponPickerTargetIndex = -1
+            }
+            .show()
+    }
+
+    private fun showRunePicker(index: Int) {
+        val allRunes = PropertyRune.entries.filter { it.hasDamage }
+        val current = vm.steps.value.getOrNull(index) ?: return
+        val checked = BooleanArray(allRunes.size) { allRunes[it] in current.selectedRunes }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle("Property Runes")
+            .setMultiChoiceItems(allRunes.map { it.displayName }.toTypedArray(), checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setPositiveButton("OK") { _, _ ->
+                val updated = vm.steps.value.getOrNull(index) ?: return@setPositiveButton
+                val newRunes = allRunes.filterIndexed { i, _ -> checked[i] }.toSet()
+                vm.updateStep(index, updated.copy(selectedRunes = newRunes))
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }

@@ -55,6 +55,14 @@ class CharacterViewModel @Inject constructor(
         viewModelScope.launch { weaponRepo.insert(weapon) }
     }
 
+    fun updateWeapon(weapon: WeaponEntity) {
+        viewModelScope.launch { weaponRepo.update(weapon) }
+    }
+
+    fun deleteWeapon(weapon: WeaponEntity) {
+        viewModelScope.launch { weaponRepo.delete(weapon) }
+    }
+
     fun updateCharacter(updated: CharacterEntity) {
         viewModelScope.launch { characterRepo.update(updated) }
     }
