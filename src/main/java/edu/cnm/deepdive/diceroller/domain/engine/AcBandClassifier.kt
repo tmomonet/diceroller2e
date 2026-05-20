@@ -11,15 +11,31 @@ enum class AcBand { CRIT_SUCCESS, SUCCESS, FAILURE, CRIT_FAILURE }
  *   AC ≤ R+10  → FAILURE
  *   AC ≥ R+11  → CRIT_FAILURE
  *
- * Nat 20 / Nat 1 are banner flags only — bands are never shifted programmatically.
+ * Nat 20 improves the base result by one degree; nat 1 worsens it by one degree.
+ * Pass dieface=0 (default) to skip nat shifting.
  */
 object AcBandClassifier {
 
-    fun classify(rollTotal: Int, enemyAc: Int): AcBand = when {
-        enemyAc <= rollTotal - 10 -> AcBand.CRIT_SUCCESS
-        enemyAc <= rollTotal      -> AcBand.SUCCESS
-        enemyAc <= rollTotal + 10 -> AcBand.FAILURE
-        else                      -> AcBand.CRIT_FAILURE
+    fun classify(rollTotal: Int, enemyAc: Int, dieface: Int = 0): AcBand {
+        val base = when {
+            enemyAc <= rollTotal - 10 -> AcBand.CRIT_SUCCESS
+            enemyAc <= rollTotal      -> AcBand.SUCCESS
+            enemyAc <= rollTotal + 10 -> AcBand.FAILURE
+            else                      -> AcBand.CRIT_FAILURE
+        }
+        return when (dieface) {
+            20 -> when (base) {
+                AcBand.CRIT_FAILURE             -> AcBand.FAILURE
+                AcBand.FAILURE                  -> AcBand.SUCCESS
+                AcBand.SUCCESS, AcBand.CRIT_SUCCESS -> AcBand.CRIT_SUCCESS
+            }
+            1  -> when (base) {
+                AcBand.CRIT_SUCCESS             -> AcBand.SUCCESS
+                AcBand.SUCCESS                  -> AcBand.FAILURE
+                AcBand.FAILURE, AcBand.CRIT_FAILURE -> AcBand.CRIT_FAILURE
+            }
+            else -> base
+        }
     }
 
     fun isNat20(dieface: Int): Boolean = dieface == 20

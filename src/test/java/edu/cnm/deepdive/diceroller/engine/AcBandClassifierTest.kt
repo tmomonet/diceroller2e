@@ -90,11 +90,61 @@ class AcBandClassifierTest {
     }
 
     @Test
-    fun `bands are independent of nat flags (band not shifted for nat 20)`() {
-        // With rollTotal = 1 (nat 20 + (-19) modifier, contrived)
-        // The AC band is computed from rollTotal only, not from dieface
+    fun `classify without dieface is unshifted`() {
+        // Default dieface=0 means no nat shifting
         assertEquals(AcBand.CRIT_FAILURE, AcBandClassifier.classify(rollTotal = 1, enemyAc = 30))
-        assertTrue(AcBandClassifier.isNat20(20))  // flag is separate
+    }
+
+    // ── Nat 20 band shifting ──────────────────────────────────────────────────
+
+    @Test
+    fun `nat 20 upgrades crit failure to failure`() {
+        // rollTotal=24, enemyAc=35 → normally CRIT_FAILURE, nat 20 → FAILURE
+        assertEquals(AcBand.FAILURE, AcBandClassifier.classify(rollTotal = 24, enemyAc = 35, dieface = 20))
+    }
+
+    @Test
+    fun `nat 20 upgrades failure to success`() {
+        // rollTotal=24, enemyAc=30 → normally FAILURE, nat 20 → SUCCESS
+        assertEquals(AcBand.SUCCESS, AcBandClassifier.classify(rollTotal = 24, enemyAc = 30, dieface = 20))
+    }
+
+    @Test
+    fun `nat 20 upgrades success to crit success`() {
+        // rollTotal=24, enemyAc=20 → normally SUCCESS, nat 20 → CRIT_SUCCESS
+        assertEquals(AcBand.CRIT_SUCCESS, AcBandClassifier.classify(rollTotal = 24, enemyAc = 20, dieface = 20))
+    }
+
+    @Test
+    fun `nat 20 keeps crit success as crit success`() {
+        // rollTotal=24, enemyAc=14 → CRIT_SUCCESS, nat 20 → stays CRIT_SUCCESS
+        assertEquals(AcBand.CRIT_SUCCESS, AcBandClassifier.classify(rollTotal = 24, enemyAc = 14, dieface = 20))
+    }
+
+    // ── Nat 1 band shifting ───────────────────────────────────────────────────
+
+    @Test
+    fun `nat 1 downgrades crit success to success`() {
+        // rollTotal=24, enemyAc=14 → normally CRIT_SUCCESS, nat 1 → SUCCESS
+        assertEquals(AcBand.SUCCESS, AcBandClassifier.classify(rollTotal = 24, enemyAc = 14, dieface = 1))
+    }
+
+    @Test
+    fun `nat 1 downgrades success to failure`() {
+        // rollTotal=24, enemyAc=20 → normally SUCCESS, nat 1 → FAILURE
+        assertEquals(AcBand.FAILURE, AcBandClassifier.classify(rollTotal = 24, enemyAc = 20, dieface = 1))
+    }
+
+    @Test
+    fun `nat 1 downgrades failure to crit failure`() {
+        // rollTotal=24, enemyAc=30 → normally FAILURE, nat 1 → CRIT_FAILURE
+        assertEquals(AcBand.CRIT_FAILURE, AcBandClassifier.classify(rollTotal = 24, enemyAc = 30, dieface = 1))
+    }
+
+    @Test
+    fun `nat 1 keeps crit failure as crit failure`() {
+        // rollTotal=24, enemyAc=35 → CRIT_FAILURE, nat 1 → stays CRIT_FAILURE
+        assertEquals(AcBand.CRIT_FAILURE, AcBandClassifier.classify(rollTotal = 24, enemyAc = 35, dieface = 1))
     }
 
     // ── Display boundary helpers ───────────────────────────────────────────────

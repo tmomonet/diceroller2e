@@ -1,4 +1,177 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Dice Roller 2e</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_rolls">Rolls</string>
+    <string name="nav_buffs">Buffs</string>
+
+    <!-- Home -->
+    <string name="no_character_loaded">No character loaded</string>
+    <string name="rolls">Rolls</string>
+    <string name="buffs">Buffs</string>
+
+    <!-- Roll hub -->
+    <string name="attack_roll">Attack Roll</string>
+    <string name="skill_roll">Skill Roll</string>
+    <string name="save_roll">Save Roll</string>
+    <string name="damage_roll">Damage Roll</string>
+    <string name="spell_roll">Spell Roll</string>
+
+    <!-- Shared roll UI -->
+    <string name="weapon">Weapon</string>
+    <string name="roll">Roll</string>
+    <string name="expression_hint">e.g. 2d8+4+1d6(fire)</string>
+    <string name="caster">Spell Caster</string>
+    <string name="spell">Spell</string>
+    <string name="cast_level">Cast Level</string>
+
+    <!-- Save labels -->
+    <string name="fortitude">Fortitude</string>
+    <string name="reflex">Reflex</string>
+    <string name="will">Will</string>
+
+    <!-- Roll mode -->
+    <string name="mode_character">Character</string>
+    <string name="mode_manual">Manual</string>
+    <string name="roll_manually">Roll Manually</string>
+    <string name="import_pathbuilder">Import from Pathbuilder</string>
+    <string name="total_modifier">Total modifier (e.g. +5)</string>
+    <string name="total_attack_bonus">Total attack bonus (e.g. +7)</string>
+    <string name="manual_label">Label (optional)</string>
+    <string name="total_spell_bonus">Spell attack bonus / DC</string>
+    <string name="no_weapons_manual">No weapons — switch to Manual mode</string>
+
+    <!-- Buffs -->
+    <string name="no_buffs">No active buffs — tap + to add</string>
+    <string name="add_buff">Add Buff</string>
+    <string name="delete_buff">Delete Buff</string>
+    <string name="delete_buff_confirm">Delete buff \"%s\"?</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="buff_name">Name</string>
+    <string name="value_signed">Value (e.g. +2 or −1)</string>
+    <string name="bonus_type">Bonus Type</string>
+    <string name="applies_to">Applies To</string>
+    <string name="specific_target_optional">Specific target (optional)</string>
+
+    <!-- Roll History -->
+    <string name="clear_history">Clear History</string>
+    <string name="no_rolls_yet">No rolls yet</string>
+    <string name="history">History</string>
+
+    <!-- MAP controls -->
+    <string name="next_strike">Next Strike</string>
+    <string name="reset">Reset</string>
+    <string name="second_attack">2nd Attack</string>
+    <string name="third_attack">3rd Attack</string>
+    <string name="starting_map">Starting MAP</string>
+
+    <!-- Home chips -->
+    <string name="routines">Routines</string>
+    <string name="saved_rolls">Saved Rolls</string>
+
+    <!-- Character Import -->
+    <string name="paste_json_hint">Paste Pathbuilder JSON here…</string>
+    <string name="paste_from_clipboard">Paste Clipboard</string>
+    <string name="preview">Preview</string>
+    <string name="confirm_import">Confirm Import</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- Routine List/Builder -->
+    <string name="no_routines_yet">No routines yet — tap + to add one</string>
+    <string name="add_routine">Add Routine</string>
+    <string name="run">Run</string>
+    <string name="routine_name">Routine Name</string>
+    <string name="description_optional">Description (optional)</string>
+    <string name="steps">Steps</string>
+    <string name="add_step">+ Add Step</string>
+    <string name="save_routine">Save Routine</string>
+    <string name="step_template">Template</string>
+    <string name="target_ac_hint">Target AC (optional)</string>
+    <string name="save_dc_hint">Save DC (optional)</string>
+    <string name="step_label">Step Label</string>
+    <string name="damage_expression">Damage Expression</string>
+    <string name="remove">Remove</string>
+
+    <!-- Routine Run -->
+    <string name="combined_damage">Combined Damage</string>
+    <string name="re_run">Re-Run</string>
+
+    <!-- Saved Rolls -->
+    <string name="no_saved_rolls_yet">No saved rolls yet — tap + to add one</string>
+    <string name="add_saved_roll">Add Saved Roll</string>
+
+    <!-- Spell Enrichment -->
+    <string name="aonprd_url_hint">aonprd.com spell URL (optional)</string>
+    <string name="fetch">Fetch</string>
+    <string name="enrich_spell">Enrich Spell</string>
+    <string name="spell_name_hint">Spell Name</string>
+    <string name="damage_expression_hint">Damage Expression (e.g. 4d6 or 2d10+5)</string>
+    <string name="heighten_manual_label">Manual Heighten Rule (optional)</string>
+    <string name="heighten_interval_hint">Every +N</string>
+    <string name="heighten_adds_hint">Adds (e.g. 1d6 fire)</string>
+    <string name="spell_dc_hint">Spell DC (auto-filled from character)</string>
+    <string name="spell_level_hint">Level</string>
+
+    <!-- Character management -->
+    <string name="new_character">New Character</string>
+    <string name="open_character">Open Character</string>
+    <string name="create_character">Create Character</string>
+    <string name="switch_character">Switch Character</string>
+    <string name="character_options">Character Options</string>
+    <string name="delete_character">Delete Character</string>
+    <string name="delete_character_confirm">Delete %1$s? This will permanently remove the character and all their data.</string>
+    <string name="edit_skill_modifier">Edit Skill Modifier</string>
+    <string name="skill_total_hint">Total modifier (blank = use character formula)</string>
+    <string name="active_buffs">Active buffs</string>
+    <string name="character_name_hint">Character Name</string>
+    <string name="class_hint">Class (e.g. Fighter)</string>
+    <string name="level_hint">Level</string>
+    <string name="ability_scores">Ability Scores</string>
+    <string name="str_hint">STR</string>
+    <string name="dex_hint">DEX</string>
+    <string name="con_hint">CON</string>
+    <string name="int_hint">INT</string>
+    <string name="wis_hint">WIS</string>
+    <string name="cha_hint">CHA</string>
+    <string name="configure_saves">Configure Saves</string>
+    <string name="proficiency">Proficiency</string>
+
+    <!-- Attack roll rune picker -->
+    <string name="extra_rune_damage">Extra Rune Damage</string>
+
+    <!-- Weapon builder sheet -->
+    <string name="select_weapon">Select Weapon</string>
+    <string name="search_weapons_hint">Search weapons…</string>
+    <string name="search_runes_hint">Search runes…</string>
+    <string name="striking_rune">Striking Rune</string>
+    <string name="property_runes">Property Runes</string>
+    <string name="flat_damage_bonus">Flat Damage Bonus</string>
+    <string name="use_weapon">Use Weapon</string>
+    <string name="browse_weapons">Browse Weapons</string>
+
+    <!-- Weapon dialog -->
+    <string name="add_weapon">Add Weapon</string>
+    <string name="weapon_name_hint">Weapon Name</string>
+    <string name="die_count_hint">Dice Count (e.g. 2)</string>
+    <string name="damage_bonus_hint">Damage Bonus</string>
+    <string name="attack_bonus_hint">Attack Bonus (total)</string>
+    <string name="damage_type_hint">Damage Type (e.g. slashing)</string>
+    <string name="agile_trait">Agile</string>
+    <string name="deadly_die_label">Deadly Die</string>
+    <string name="fatal_die_label">Fatal Die</string>
+    <string name="edit">Edit</string>
+    <string name="manage_weapons">Manage Weapons</string>
+    <string name="edit_weapon">Edit Weapon</string>
+    <string name="delete_weapon">Delete Weapon</string>
+    <string name="delete_weapon_confirm">Delete \"%s\"? This cannot be undone.</string>
+    <string name="weapon_display_name">Display name</string>
+
+    <!-- Routine step builder -->
+    <string name="atk_bonus_override_hint">ATK bonus override (blank = character)</string>
+    <string name="add_rune">+ Rune</string>
+    <string name="pick_character_weapon">Pick Character Weapon</string>
+    <string name="browse_catalog">Browse Catalog</string>
 </resources>

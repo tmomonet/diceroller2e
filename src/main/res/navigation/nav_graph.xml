@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.HomeFragment"
+        android:label="Home">
+        <action android:id="@+id/action_home_to_rollHub"
+            app:destination="@id/rollHubFragment" />
+        <action android:id="@+id/action_home_to_buffs"
+            app:destination="@id/buffsFragment" />
+        <action android:id="@+id/action_home_to_import"
+            app:destination="@id/characterImportFragment" />
+        <action android:id="@+id/action_home_to_history"
+            app:destination="@id/rollHistoryFragment" />
+        <action android:id="@+id/action_home_to_routines"
+            app:destination="@id/routineListFragment" />
+        <action android:id="@+id/action_home_to_savedRolls"
+            app:destination="@id/savedRollsFragment" />
+        <action android:id="@+id/action_home_to_characterDetail"
+            app:destination="@id/characterHubFragment" />
+        <action android:id="@+id/action_home_to_createCharacter"
+            app:destination="@id/characterCreateFragment" />
+        <action android:id="@+id/action_home_to_characterList"
+            app:destination="@id/characterListFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/rollHubFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RollHubFragment"
+        android:label="Roll Hub">
+        <argument
+            android:name="startInManualMode"
+            app:argType="boolean"
+            android:defaultValue="false" />
+        <action android:id="@+id/action_rollHub_to_attackRoll"
+            app:destination="@id/attackRollFragment" />
+        <action android:id="@+id/action_rollHub_to_skillRoll"
+            app:destination="@id/skillRollFragment" />
+        <action android:id="@+id/action_rollHub_to_saveRoll"
+            app:destination="@id/saveRollFragment" />
+        <action android:id="@+id/action_rollHub_to_damageRoll"
+            app:destination="@id/damageRollFragment" />
+        <action android:id="@+id/action_rollHub_to_spellRoll"
+            app:destination="@id/spellRollFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/attackRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.AttackRollFragment"
+        android:label="Attack Roll" />
+
+    <fragment
+        android:id="@+id/skillRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SkillRollFragment"
+        android:label="Skill Roll" />
+
+    <fragment
+        android:id="@+id/saveRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SaveRollFragment"
+        android:label="Save Roll" />
+
+    <fragment
+        android:id="@+id/damageRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.DamageRollFragment"
+        android:label="Damage Roll" />
+
+    <fragment
+        android:id="@+id/spellRollFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SpellRollFragment"
+        android:label="Spell Roll">
+        <action android:id="@+id/action_spellRoll_to_enrichment"
+            app:destination="@id/spellEnrichmentFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/buffsFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.BuffsFragment"
+        android:label="Buffs" />
+
+    <fragment
+        android:id="@+id/rollHistoryFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RollHistoryFragment"
+        android:label="Roll History" />
+
+    <fragment
+        android:id="@+id/characterImportFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterImportFragment"
+        android:label="Import Character" />
+
+    <fragment
+        android:id="@+id/characterDetailFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterDetailFragment"
+        android:label="Character Sheet" />
+
+    <fragment
+        android:id="@+id/routineListFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RoutineListFragment"
+        android:label="Routines">
+        <action android:id="@+id/action_routineList_to_routineBuilder"
+            app:destination="@id/routineBuilderFragment" />
+        <action android:id="@+id/action_routineList_to_routineEdit"
+            app:destination="@id/routineBuilderFragment" />
+        <action android:id="@+id/action_routineList_to_routineRun"
+            app:destination="@id/routineRunFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/routineBuilderFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RoutineBuilderFragment"
+        android:label="Build Routine">
+        <argument android:name="routineId" app:argType="long" android:defaultValue="0L" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/routineRunFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.RoutineRunFragment"
+        android:label="Run Routine">
+        <argument android:name="routineId" app:argType="long" android:defaultValue="0L" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/characterCreateFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterCreateFragment"
+        android:label="New Character" />
+
+    <fragment
+        android:id="@+id/characterListFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterListFragment"
+        android:label="Characters">
+        <action android:id="@+id/action_characterList_to_characterDetail"
+            app:destination="@id/characterHubFragment" />
+        <action android:id="@+id/action_characterList_to_createCharacter"
+            app:destination="@id/characterCreateFragment" />
+        <action android:id="@+id/action_characterList_to_import"
+            app:destination="@id/characterImportFragment" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/savedRollsFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SavedRollsFragment"
+        android:label="Saved Rolls" />
+
+    <fragment
+        android:id="@+id/spellEnrichmentFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.SpellEnrichmentFragment"
+        android:label="Spell Enrichment">
+        <argument android:name="casterId" app:argType="long" android:defaultValue="0L" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/characterHubFragment"
+        android:name="edu.cnm.deepdive.diceroller.ui.fragment.CharacterHubFragment"
+        android:label="Character" />
+
+</navigation>

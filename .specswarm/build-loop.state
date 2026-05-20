@@ -1,0 +1,12 @@
+{
+  "active": true,
+  "feature_description": "Implement all roll ViewModels and their Fragment UI for attack, skill, save, damage, and spell rolls.",
+  "feature_num": "003",
+  "parent_branch": "002-room-hilt-pathbuilder-import",
+  "branch_name": "003-roll-engine-viewmodels-ui",
+  "current_phase": "specify",
+  "phases_complete": [],
+  "quality_threshold": 80,
+  "run_validate": false,
+  "quick_mode": false
+}

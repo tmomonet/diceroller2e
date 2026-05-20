@@ -13,10 +13,12 @@ package edu.cnm.deepdive.diceroller.domain.engine
  */
 object DiceParser {
 
-    private val DICE_WITH_TAG = Regex("""^(\d+)[dD](\d+)\((\w+)\)$""")
-    private val DICE_NO_TAG   = Regex("""^(\d+)[dD](\d+)$""")
-    private val FLAT_WITH_TAG = Regex("""^(\d+)\((\w+)\)$""")
-    private val FLAT_NO_TAG   = Regex("""^\d+$""")
+    private val DICE_WITH_TAG      = Regex("""^(\d+)[dD](\d+)\((\w+)\)$""")
+    private val DICE_NO_TAG        = Regex("""^(\d+)[dD](\d+)$""")
+    private val BARE_DICE_WITH_TAG = Regex("""^[dD](\d+)\((\w+)\)$""")
+    private val BARE_DICE_NO_TAG   = Regex("""^[dD](\d+)$""")
+    private val FLAT_WITH_TAG      = Regex("""^(\d+)\((\w+)\)$""")
+    private val FLAT_NO_TAG        = Regex("""^\d+$""")
 
     internal fun parse(expression: String): List<ParsedTerm> {
         val cleaned = expression.trim().replace("\\s+".toRegex(), "")
@@ -44,6 +46,22 @@ object DiceParser {
             return ParsedTerm(
                 count    = m.groupValues[1].toInt(),
                 sides    = m.groupValues[2].toInt(),
+                flatValue = 0,
+                typeTag  = null
+            )
+        }
+        BARE_DICE_WITH_TAG.matchEntire(token)?.let { m ->
+            return ParsedTerm(
+                count    = 1,
+                sides    = m.groupValues[1].toInt(),
+                flatValue = 0,
+                typeTag  = m.groupValues[2]
+            )
+        }
+        BARE_DICE_NO_TAG.matchEntire(token)?.let { m ->
+            return ParsedTerm(
+                count    = 1,
+                sides    = m.groupValues[1].toInt(),
                 flatValue = 0,
                 typeTag  = null
             )
