@@ -12,8 +12,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import android.widget.CheckBox
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.chip.Chip
 import edu.cnm.deepdive.diceroller.databinding.ItemWeaponCatalogBinding
 import edu.cnm.deepdive.diceroller.databinding.SheetWeaponBuilderBinding
 import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
@@ -79,7 +79,7 @@ class WeaponBuilderSheet : BottomSheetDialogFragment() {
     private var selectedWeapon: PF2eWeapon? = null
     private var selectedStriking = StrikingRune.NONE
     private val selectedRunes = mutableSetOf<PropertyRune>()
-    private val runeChips = mutableMapOf<PropertyRune, Chip>()
+    private val runeChecks = mutableMapOf<PropertyRune, CheckBox>()
 
     private lateinit var catalogAdapter: CatalogAdapter
     private var allWeapons = PF2E_BASE_WEAPONS
@@ -117,25 +117,24 @@ class WeaponBuilderSheet : BottomSheetDialogFragment() {
             selectedStriking = StrikingRune.entries[pos]
         }
 
-        // Property rune chips (added programmatically so they're checkable FilterChips)
+        // Property rune checkboxes (added programmatically)
         PropertyRune.entries.forEach { rune ->
-            val chip = Chip(requireContext(), null, com.google.android.material.R.style.Widget_MaterialComponents_Chip_Filter).apply {
+            val checkBox = CheckBox(requireContext()).apply {
                 text = rune.displayName
-                isCheckable = true
                 isChecked = false
                 setOnCheckedChangeListener { _, checked ->
                     if (checked) selectedRunes.add(rune) else selectedRunes.remove(rune)
                 }
             }
-            runeChips[rune] = chip
-            binding.propertyRuneGroup.addView(chip)
+            runeChecks[rune] = checkBox
+            binding.propertyRuneGroup.addView(checkBox)
         }
 
         // Rune search filter
         binding.runeSearchInput.doAfterTextChanged { text ->
             val q = text?.toString()?.trim()?.lowercase() ?: ""
-            runeChips.forEach { (rune, chip) ->
-                chip.visibility = if (q.isEmpty() || rune.displayName.lowercase().contains(q))
+            runeChecks.forEach { (rune, checkBox) ->
+                checkBox.visibility = if (q.isEmpty() || rune.displayName.lowercase().contains(q))
                     android.view.View.VISIBLE else android.view.View.GONE
             }
         }
@@ -148,8 +147,8 @@ class WeaponBuilderSheet : BottomSheetDialogFragment() {
         selectedStriking = StrikingRune.NONE
         selectedRunes.clear()
 
-        // Reset chips
-        runeChips.values.forEach { it.isChecked = false }
+        // Reset checkboxes
+        runeChecks.values.forEach { it.isChecked = false }
         binding.strikingDropdown.setText(StrikingRune.NONE.displayName, false)
         binding.attackBonusInput.text?.clear()
         binding.damageBonusInput.text?.clear()

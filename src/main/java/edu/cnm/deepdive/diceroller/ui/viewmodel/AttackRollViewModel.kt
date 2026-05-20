@@ -66,6 +66,8 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
         }
     }
 
+    fun setExtraRunes(runes: Set<PropertyRune>) { _extraRunes.value = runes }
+
     fun selectWeapon(weapon: WeaponEntity) {
         _selectedWeapon.value = patchTraits(weapon)
         _strikeCount.value = 0
@@ -86,8 +88,7 @@ class AttackRollViewModel @Inject constructor() : ViewModel() {
     fun setManualBonus(bonus: Int) { _manualBonus.value = bonus }
     fun setManualDamageExpr(expr: String) { _manualDamageExpr.value = expr }
 
-    fun incrementStrike() { if (_strikeCount.value < 2) _strikeCount.value++ }
-    fun resetStrikeCount() { _strikeCount.value = 0 }
+    fun setStrikeCount(count: Int) { _strikeCount.value = count.coerceIn(0, 2) }
 
     private fun mapPenalty(weapon: WeaponEntity?): Int {
         val isAgile = weapon?.isAgile ?: false

@@ -53,6 +53,16 @@ class RoutineRunViewModel @Inject constructor(
     private val _loading = MutableStateFlow(false)
     val loading: StateFlow<Boolean> = _loading
 
+    private val _startingStrike = MutableStateFlow(0)
+
+    fun setStartingStrike(count: Int) { _startingStrike.value = count.coerceIn(0, 2) }
+
+    private fun startingMapOffset(isAgile: Boolean): Int = when (_startingStrike.value) {
+        1 -> if (isAgile) -4 else -5
+        2 -> if (isAgile) -8 else -10
+        else -> 0
+    }
+
     fun runRoutine(routineId: Long) {
         viewModelScope.launch {
             _loading.value = true
@@ -83,7 +93,7 @@ class RoutineRunViewModel @Inject constructor(
 
     private fun rollAttackDamage(step: RoutineStepEntity, template: StepTemplate): StepResult {
         val attackBonus = step.attackBonusOverride ?: 0
-        val attackResult = engine.rollManualCheck(step.mapPenalty + attackBonus)
+        val attackResult = engine.rollManualCheck(step.mapPenalty + attackBonus + startingMapOffset(step.agile))
         val dieface = attackResult.dieface ?: 0
         val isNat20 = AcBandClassifier.isNat20(dieface)
         val isNat1  = AcBandClassifier.isNat1(dieface)

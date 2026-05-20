@@ -62,63 +62,56 @@
             </LinearLayout>
 
             <!-- Extra property rune damage (per-roll, not saved to weapon) -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/extra_rune_damage"
-                android:textAppearance="?attr/textAppearanceBody2"
-                android:layout_marginBottom="4dp" />
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp">
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/runeChipGroup"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    app:singleLine="true"
-                    app:singleSelection="false" />
-            </HorizontalScrollView>
-
-            <!-- MAP row -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:layout_marginBottom="16dp">
+                android:layout_marginBottom="8dp">
 
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Strike:"
-                    android:textAppearance="?attr/textAppearanceBody2"
-                    android:layout_marginEnd="8dp" />
-
-                <TextView
-                    android:id="@+id/strikeCountText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="1 (+0)"
-                    android:textAppearance="?attr/textAppearanceBody1"
-                    android:layout_marginEnd="8dp" />
+                <HorizontalScrollView
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:layout_height="wrap_content">
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/runeChipGroup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content" />
+                </HorizontalScrollView>
 
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnNextStrike"
+                    android:id="@+id/btnAddRune"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="@string/next_strike"
-                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-                    android:layout_marginEnd="8dp" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnResetStrike"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/reset"
+                    android:text="@string/add_rune"
+                    android:layout_marginStart="4dp"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
             </LinearLayout>
+
+            <!-- MAP toggle: tap to select 2nd or 3rd attack; tap again to deselect back to 1st -->
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/mapToggleGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp"
+                app:selectionRequired="false"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn2ndAttack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/second_attack"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn3rdAttack"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/third_attack"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton" />
+
+            </com.google.android.material.button.MaterialButtonToggleGroup>
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton

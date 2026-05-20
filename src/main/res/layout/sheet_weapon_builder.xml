@@ -118,18 +118,13 @@
                         android:inputType="text" />
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <HorizontalScrollView
+                <LinearLayout
+                    android:id="@+id/propertyRuneGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:orientation="vertical"
                     android:layout_marginHorizontal="16dp"
-                    android:layout_marginBottom="8dp">
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/propertyRuneGroup"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        app:singleLine="true"
-                        app:singleSelection="false" />
-                </HorizontalScrollView>
+                    android:layout_marginBottom="8dp" />
 
                 <!-- Damage bonus -->
                 <com.google.android.material.textfield.TextInputLayout

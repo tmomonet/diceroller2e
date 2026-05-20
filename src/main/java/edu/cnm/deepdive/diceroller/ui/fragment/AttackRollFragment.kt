@@ -17,12 +17,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import edu.cnm.deepdive.diceroller.R
-import edu.cnm.deepdive.diceroller.databinding.DialogEditWeaponBinding
 import edu.cnm.deepdive.diceroller.databinding.FragmentAttackRollBinding
 import edu.cnm.deepdive.diceroller.domain.db.entity.WeaponEntity
 import edu.cnm.deepdive.diceroller.domain.engine.AcBandClassifier
 import edu.cnm.deepdive.diceroller.domain.weapon.PropertyRune
 import edu.cnm.deepdive.diceroller.ui.sheet.WeaponBuilderSheet
+import edu.cnm.deepdive.diceroller.ui.sheet.WeaponEditSheet
 import edu.cnm.deepdive.diceroller.ui.viewmodel.AttackRollViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.BuffViewModel
 import edu.cnm.deepdive.diceroller.ui.viewmodel.CharacterViewModel
@@ -48,18 +48,15 @@ class AttackRollFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        binding.btnNextStrike.setOnClickListener { vm.incrementStrike() }
-        binding.btnResetStrike.setOnClickListener { vm.resetStrikeCount() }
-
-        PropertyRune.entries.filter { it.hasDamage }.forEach { rune ->
-            val chip = Chip(requireContext(), null, com.google.android.material.R.style.Widget_MaterialComponents_Chip_Filter).apply {
-                text = rune.displayName
-                isCheckable = true
-                isChecked = false
-                setOnCheckedChangeListener { _, checked -> vm.toggleExtraRune(rune, checked) }
-            }
-            binding.runeChipGroup.addView(chip)
+        binding.mapToggleGroup.addOnButtonCheckedListener { group, _, _ ->
+            vm.setStrikeCount(when (group.checkedButtonId) {
+                R.id.btn2ndAttack -> 1
+                R.id.btn3rdAttack -> 2
+                else -> 0
+            })
         }
+
+        binding.btnAddRune.setOnClickListener { showRunePicker() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -108,20 +105,33 @@ class AttackRollFragment : Fragment() {
                 }
                 launch {
                     vm.strikeCount.collect { count ->
-                        val weapon = vm.selectedWeapon.value
-                        val isAgile = weapon?.isAgile ?: false
-                        val penalty = when (count) {
-                            1 -> if (isAgile) -4 else -5
-                            2 -> if (isAgile) -8 else -10
-                            else -> 0
+                        val targetId = when (count) {
+                            1 -> R.id.btn2ndAttack
+                            2 -> R.id.btn3rdAttack
+                            else -> View.NO_ID
                         }
-                        val penaltyStr = if (penalty == 0) "+0" else penalty.toString()
-                        binding.strikeCountText.text = "Strike ${count + 1} ($penaltyStr)"
+                        if (binding.mapToggleGroup.checkedButtonId != targetId) {
+                            if (targetId == View.NO_ID) binding.mapToggleGroup.clearChecked()
+                            else binding.mapToggleGroup.check(targetId)
+                        }
                     }
                 }
                 launch {
                     vm.error.collect { msg ->
                         if (msg != null) Snackbar.make(binding.root, msg, Snackbar.LENGTH_LONG).show()
+                    }
+                }
+                launch {
+                    vm.extraRunes.collect { runes ->
+                        binding.runeChipGroup.removeAllViews()
+                        runes.filter { it.hasDamage }.forEach { rune ->
+                            val chip = Chip(requireContext()).apply {
+                                text = rune.displayName
+                                isCloseIconVisible = true
+                                setOnCloseIconClickListener { vm.toggleExtraRune(rune, false) }
+                            }
+                            binding.runeChipGroup.addView(chip)
+                        }
                     }
                 }
                 launch {
@@ -183,11 +193,45 @@ class AttackRollFragment : Fragment() {
             characterVm.addWeapon(WeaponBuilderSheet.weaponEntityFromBundle(bundle, characterId))
         }
 
+        childFragmentManager.setFragmentResultListener(WeaponEditSheet.REQUEST_KEY, viewLifecycleOwner) { _, bundle ->
+            val weaponId = bundle.getLong(WeaponEditSheet.KEY_WEAPON_ID, -1L)
+            val weapon = characterVm.weapons.value.find { it.id == weaponId } ?: return@setFragmentResultListener
+            val displayName = bundle.getString(WeaponEditSheet.KEY_DISPLAY_NAME, weapon.displayName)
+                ?.trim()?.takeIf { it.isNotEmpty() } ?: weapon.displayName
+            characterVm.updateWeapon(
+                weapon.copy(
+                    name = displayName.lowercase(),
+                    displayName = displayName,
+                    totalAttackBonus = bundle.getInt(WeaponEditSheet.KEY_ATTACK_BONUS, weapon.totalAttackBonus),
+                    damageBonus = bundle.getInt(WeaponEditSheet.KEY_DAMAGE_BONUS, weapon.damageBonus),
+                    potency = bundle.getInt(WeaponEditSheet.KEY_POTENCY, weapon.potency),
+                    numDice = bundle.getInt(WeaponEditSheet.KEY_NUM_DICE, weapon.numDice),
+                    extraDamageJson = bundle.getString(WeaponEditSheet.KEY_EXTRA_JSON, weapon.extraDamageJson) ?: weapon.extraDamageJson
+                )
+            )
+        }
+
         binding.btnAddWeapon.setOnClickListener { WeaponBuilderSheet.show(childFragmentManager) }
         binding.btnManageWeapons.setOnClickListener {
             showManageWeaponsDialog(characterVm.weapons.value)
         }
         binding.fabAddWeapon.setOnClickListener { WeaponBuilderSheet.show(childFragmentManager) }
+    }
+
+    private fun showRunePicker() {
+        val allRunes = PropertyRune.entries.filter { it.hasDamage }
+        val current = vm.extraRunes.value
+        val checked = BooleanArray(allRunes.size) { allRunes[it] in current }
+        MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.extra_rune_damage)
+            .setMultiChoiceItems(allRunes.map { it.displayName }.toTypedArray(), checked) { _, which, isChecked ->
+                checked[which] = isChecked
+            }
+            .setPositiveButton(R.string.save) { _, _ ->
+                vm.setExtraRunes(allRunes.filterIndexed { i, _ -> checked[i] }.toSet())
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
     }
 
     private fun showManageWeaponsDialog(weapons: List<WeaponEntity>) {
@@ -205,34 +249,10 @@ class AttackRollFragment : Fragment() {
             .setTitle(weapon.displayName)
             .setItems(arrayOf(getString(R.string.edit), getString(R.string.delete_weapon))) { _, which ->
                 when (which) {
-                    0 -> showEditWeaponDialog(weapon)
+                    0 -> WeaponEditSheet.show(childFragmentManager, weapon)
                     1 -> confirmDeleteWeapon(weapon)
                 }
             }
-            .show()
-    }
-
-    private fun showEditWeaponDialog(weapon: WeaponEntity) {
-        val dialogBinding = DialogEditWeaponBinding.inflate(layoutInflater)
-        dialogBinding.editWeaponName.setText(weapon.displayName)
-        dialogBinding.editAttackBonus.setText(weapon.totalAttackBonus.toString())
-        dialogBinding.editDamageBonus.setText(weapon.damageBonus.toString())
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.edit_weapon)
-            .setView(dialogBinding.root)
-            .setPositiveButton(R.string.save) { _, _ ->
-                val name = dialogBinding.editWeaponName.text?.toString()?.trim()
-                    ?.takeIf { it.isNotEmpty() } ?: weapon.displayName
-                val atk = dialogBinding.editAttackBonus.text?.toString()?.toIntOrNull()
-                    ?: weapon.totalAttackBonus
-                val dmg = dialogBinding.editDamageBonus.text?.toString()?.toIntOrNull()
-                    ?: weapon.damageBonus
-                characterVm.updateWeapon(
-                    weapon.copy(name = name.lowercase(), displayName = name, totalAttackBonus = atk, damageBonus = dmg)
-                )
-            }
-            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

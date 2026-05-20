@@ -64,6 +64,9 @@
     <!-- MAP controls -->
     <string name="next_strike">Next Strike</string>
     <string name="reset">Reset</string>
+    <string name="second_attack">2nd Attack</string>
+    <string name="third_attack">3rd Attack</string>
+    <string name="starting_map">Starting MAP</string>
 
     <!-- Home chips -->
     <string name="routines">Routines</string>

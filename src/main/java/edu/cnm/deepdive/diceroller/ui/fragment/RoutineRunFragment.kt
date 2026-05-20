@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import dagger.hilt.android.AndroidEntryPoint
+import edu.cnm.deepdive.diceroller.R
 import edu.cnm.deepdive.diceroller.databinding.FragmentRoutineRunBinding
 import edu.cnm.deepdive.diceroller.databinding.ItemStepResultBinding
 import edu.cnm.deepdive.diceroller.domain.engine.AcBand
@@ -38,6 +39,14 @@ class RoutineRunFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         routineId = arguments?.getLong("routineId") ?: 0L
+
+        binding.mapToggleGroup.addOnButtonCheckedListener { group, _, _ ->
+            vm.setStartingStrike(when (group.checkedButtonId) {
+                R.id.btn2ndAttack -> 1
+                R.id.btn3rdAttack -> 2
+                else -> 0
+            })
+        }
 
         val adapter = StepResultAdapter()
         binding.stepResultsRecycler.layoutManager = LinearLayoutManager(requireContext())
